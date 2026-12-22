@@ -124,18 +124,18 @@
 	<ItemGroup>
 		<!-- Added ahead of use (#95) so a build problem on a mobile target shows before the chat UI (#100) and the
 		     Claude client (#96) depend on them. Only Remote/ references the Anthropic SDK. -->
-		<PackageReference Include="Anthropic" Version="13.17.0" />
+		<PackageReference Include="Anthropic" Version="13.24.0" />
 		<PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.15" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.16" />
 		<!-- SkiaSharp.Extended.UI.Maui 3.0.0 targets .NET 9 and pulls in the 9.x Compatibility package, which breaks the Windows build.
 		     This reference lifts it to the MAUI 10 version; drop it once the Lottie package ships a .NET 10 build.
 		     Re-checked 2026-11-16: 3.0.0 and 3.1.0-preview.3 still target .NET 9 (Compatibility 9.0.82). Dependabot bumps edit this line. -->
 		<PackageReference Include="Microsoft.Maui.Controls.Compatibility" Version="10.0.130" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
 		<PackageReference Include="SkiaSharp.Extended.UI.Maui" Version="3.0.0" />
-		<PackageReference Include="Syncfusion.Maui.Scheduler" Version="35.2.15" />
+		<PackageReference Include="Syncfusion.Maui.Scheduler" Version="35.2.17" />
 	</ItemGroup>
 
 	<ItemGroup>
