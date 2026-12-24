@@ -14,7 +14,6 @@ namespace GuardianAngel.UI.Pages
 {
     public partial class MainPage : ContentPage
     {
-        private readonly DateTime expectedDueDate = new(2027, 02, 02, 0, 0, 0, DateTimeKind.Local);
         private readonly ITaskListService _taskListService;
         private readonly IBabyProfileService _babyProfileService;
         private readonly IVaccineCatalog _vaccineCatalog;
@@ -23,14 +22,17 @@ namespace GuardianAngel.UI.Pages
         private readonly CubReplyService _cubReplyService;
         private readonly ICubPersonalityStore _personalityStore;
         private readonly IBabyFilterService _babyFilterService;
-        private DateTime currentDate;
         private bool _isNavigating;
         private bool _returnFocusToAddProfile;
         private Window? _resumedWindow;
 
-        public int MonthsUntilDue { get; private set; }
-        public int DaysUntilDue { get; private set; }
-        public string CountdownText { get; private set; } = "";
+        public string GreetingText => DateTime.Now.Hour switch
+        {
+            >= 5 and < 12 => "Good morning",
+            >= 12 and < 18 => "Good afternoon",
+            _ => "Good evening"
+        };
+
         public ObservableCollection<BabyModel> BabyProfiles { get; }
         public bool HasBabyProfiles => BabyProfiles.Count > 0;
         public bool HasNoBabyProfiles => !HasBabyProfiles;
@@ -77,8 +79,6 @@ namespace GuardianAngel.UI.Pages
             BabyProfiles.CollectionChanged += (_, _) => RefreshDashboardState();
             _vaccineService.VaccinationRecords.CollectionChanged += (_, _) => RefreshDashboardState(); //Saving a record replaces it, so edits land here too
 
-            HandleCounter(); //Starts counter
-
             BindingContext = this;
         }
 
@@ -104,7 +104,7 @@ namespace GuardianAngel.UI.Pages
             Companion.StopGreeting();
         }
 
-        //The tab stays alive while the app is in the background, so a day change (or the due date passing) while away
+        //The tab stays alive while the app is in the background, so a new day or a new time of day while away
         //is only noticed when the app comes back. The page hooks its own window, once, as soon as it has one.
         private void HookWindowResumed()
         {
@@ -127,6 +127,30 @@ namespace GuardianAngel.UI.Pages
             RefreshDashboardState();
             RefreshBabyCards();
         });
+
+        //Dispatched, so the switch isn't made inside the size change that asked for it (see ChatPage.OnCubCardSizeChanged)
+        private void OnGreetingSizeChanged(object? sender, EventArgs e) => Dispatcher.Dispatch(LayOutGreeting);
+
+        //The greeting shares its row with the palette switch. When one of its words wouldn't fit beside the switch (large text), it takes
+        //its own full-width row under the switch instead of breaking mid-word. Where there is no switch (Windows) it stays on the first row.
+        //The choice comes from the grid's width and the natural widths, never from the current layout, so it can't flip back and forth
+        private void LayOutGreeting()
+        {
+            if (GreetingGrid.Width <= 0)
+            {
+                return;
+            }
+
+            double switchWidth = GreetingPaletteSwitch.IsVisible
+                ? GreetingPaletteSwitch.Measure(double.PositiveInfinity, double.PositiveInfinity).Width
+                : 0;
+            bool greetingBelow = switchWidth > 0 && WordFit.WidestWord(GreetingLabel, GreetingCell) > GreetingGrid.Width - switchWidth;
+
+            GreetingGrid.RowDefinitions = Rows(greetingBelow ? 3 : 2);
+            Grid.SetRow(GreetingCell, greetingBelow ? 1 : 0);
+            Grid.SetColumnSpan(GreetingCell, greetingBelow ? 2 : 1);
+            Grid.SetRow(CalmLabel, greetingBelow ? 2 : 1);
+        }
 
         private void OnSummaryTilesSizeChanged(object? sender, EventArgs e) => LayOutSummaryTiles();
 
@@ -255,48 +279,13 @@ namespace GuardianAngel.UI.Pages
                     && appointment.AppointmentDate.Value.Date <= weekEnd);
         }
 
-        private void HandleCounter()
-        {
-            currentDate = DateTime.Now;
-
-            if (currentDate >= expectedDueDate) //Handles dates after specified due date
-            {
-                // Calculate months and days since birth
-                MonthsUntilDue = (currentDate.Year - expectedDueDate.Year) * 12 + (currentDate.Month - expectedDueDate.Month);
-                DaysUntilDue = currentDate.Day - expectedDueDate.Day;
-
-                // Handle negative days
-                if (DaysUntilDue < 0)
-                {
-                    MonthsUntilDue--;
-                    DaysUntilDue += DateTime.DaysInMonth(expectedDueDate.Year, expectedDueDate.Month);
-                }
-
-                CountdownText = $"Welcome Baby! You are {MonthsUntilDue} Months and {DaysUntilDue} Days old";
-            }
-
-            else // Handles dates before due date
-            {
-                // Calculate months and remaining days
-                MonthsUntilDue = (expectedDueDate.Year - currentDate.Year) * 12 + (expectedDueDate.Month - currentDate.Month);
-                DaysUntilDue = expectedDueDate.Day - currentDate.Day;
-
-                // Handle negative days by adjusting months
-                if (DaysUntilDue < 0)
-                {
-                    MonthsUntilDue--;
-                    DaysUntilDue += DateTime.DaysInMonth(currentDate.Year, currentDate.Month);
-                }
-
-                // Create formatted text
-                CountdownText = $"{MonthsUntilDue} Months and {DaysUntilDue} Days until new Baby drops in!";
-            }
-        }
-
         private async void OnAddBabyProfileClicked(object? sender, EventArgs e)
         {
-            _returnFocusToAddProfile = true;
-            await Navigation.PushModalAsync(new AddBabyPage(_babyProfileService));
+            await ModalGuard.PushOnceAsync(Navigation, () =>
+            {
+                _returnFocusToAddProfile = true; //Only when the form really opens: the OnAppearing after its close uses it up
+                return new AddBabyPage(_babyProfileService);
+            });
         }
 
         //Closing Add baby after key input (hardware or injected) can leave Android's focus on Shell's page container, which draws
@@ -416,10 +405,10 @@ namespace GuardianAngel.UI.Pages
 
         private void RefreshDashboardState()
         {
-            HandleCounter(); //Recomputes against today's date: the countdown only changes when the date does
             VaccineTagsByBabyId = BuildVaccineTags();
 
-            OnPropertyChanged(nameof(CountdownText));
+            OnPropertyChanged(nameof(GreetingText));
+            Dispatcher.Dispatch(LayOutGreeting); //A new greeting can be wider than the last one, with no size change to notice it
             OnPropertyChanged(nameof(VaccineTagsByBabyId));
             OnPropertyChanged(nameof(BabyProfiles));
             OnPropertyChanged(nameof(HasBabyProfiles));

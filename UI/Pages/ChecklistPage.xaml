@@ -228,7 +228,7 @@
                                 <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Center" Margin="0,2,0,0" IsVisible="{Binding ., Converter={StaticResource IsAppointmentModelConverter}}">
                                     <Label Text="{Binding AppointmentDate, StringFormat='{0:d}'}" Style="{StaticResource CaptionText}" Margin="0,0,8,0" />
                                     <BoxView IsVisible="{Binding ., Converter={StaticResource IsAppointmentModelConverter}}" WidthRequest="1" HeightRequest="12" BackgroundColor="{DynamicResource GuardianAngelBorder}" Margin="0,0,8,0" />
-                                    <Label Text="{Binding AppointmentStartTime, StringFormat='{0:hh\:mm}'}" Style="{StaticResource CaptionText}" Margin="0,0,8,0" />
+                                    <Label Text="{Binding SchedulerStartTime, StringFormat='{0:t}'}" Style="{StaticResource CaptionText}" Margin="0,0,8,0" />
                                     <BoxView IsVisible="{Binding AppointmentLocation, Converter={StaticResource HasTextConverter}, FallbackValue=False}" WidthRequest="1" HeightRequest="12" BackgroundColor="{DynamicResource GuardianAngelBorder}" Margin="0,0,8,0" />
                                     <Label Text="{Binding AppointmentLocation}" Style="{StaticResource CaptionText}" />
                                 </FlexLayout>

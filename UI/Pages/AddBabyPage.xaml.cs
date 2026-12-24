@@ -1,8 +1,8 @@
 using GuardianAngel.Core.Exceptions;
 using GuardianAngel.Core.Interfaces.Baby;
 using GuardianAngel.Core.Models.Baby;
+using GuardianAngel.Core.Services.Baby;
 using GuardianAngel.UI.Services;
-using System.Globalization;
 
 namespace GuardianAngel.UI.Pages;
 
@@ -35,8 +35,8 @@ public partial class AddBabyPage : ContentPage
 
         NameEntry.Text = babyProfileOnEdit.Name;
         DateOfBirthPicker.Date = babyProfileOnEdit.DateOfBirth.Date;
-        WeightEntry.Text = babyProfileOnEdit.WeightInLbs.ToString("0.##", CultureInfo.InvariantCulture);
-        HeightEntry.Text = babyProfileOnEdit.HeightInFt.ToString("0.##", CultureInfo.InvariantCulture);
+        WeightEntry.Text = MeasurementInput.Format(babyProfileOnEdit.WeightInLbs);
+        HeightEntry.Text = MeasurementInput.Format(babyProfileOnEdit.HeightInFt);
         LastFeedDatePicker.Date = babyProfileOnEdit.LastFeed.Date;
         LastFeedTimePicker.Time = babyProfileOnEdit.LastFeed.TimeOfDay;
         LastSleepDatePicker.Date = babyProfileOnEdit.LastSleep.Date;
@@ -129,25 +129,43 @@ public partial class AddBabyPage : ContentPage
             return null;
         }
 
-        if (!TryParsePositiveDouble(WeightEntry.Text, out var weightInLbs) || weightInLbs > MaxWeightInLbs)
+        if (DateOfBirthPicker.Date is not { } dateOfBirth)
+        {
+            await DisplayAlertAsync("Required Field Missing", "Please pick your baby's date of birth.", "OK");
+            return null;
+        }
+
+        if (!MeasurementInput.TryParse(WeightEntry.Text, out var weightInLbs) || weightInLbs > MaxWeightInLbs)
         {
             await DisplayAlertAsync("Invalid Weight", $"Please enter a valid weight in pounds. (Max: {MaxWeightInLbs})", "OK");
             return null;
         }
 
-        if (!TryParsePositiveDouble(HeightEntry.Text, out var heightInFt) || heightInFt > MaxHeightInFt)
+        if (!MeasurementInput.TryParse(HeightEntry.Text, out var heightInFt) || heightInFt > MaxHeightInFt)
         {
             await DisplayAlertAsync("Invalid Height", $"Please enter a valid height in feet. (Max: {MaxHeightInFt})", "OK");
             return null;
         }
 
-        var lastFeed = CombineDateAndTime(LastFeedDatePicker.Date, LastFeedTimePicker.Time);
-        var lastSleep = CombineDateAndTime(LastSleepDatePicker.Date, LastSleepTimePicker.Time);
+        if (LastFeedDatePicker.Date is not { } lastFeedDate)
+        {
+            await DisplayAlertAsync("Required Field Missing", "Please pick a date for the last feed.", "OK");
+            return null;
+        }
+
+        if (LastSleepDatePicker.Date is not { } lastSleepDate)
+        {
+            await DisplayAlertAsync("Required Field Missing", "Please pick a date for the last sleep.", "OK");
+            return null;
+        }
+
+        var lastFeed = CombineDateAndTime(lastFeedDate, LastFeedTimePicker.Time);
+        var lastSleep = CombineDateAndTime(lastSleepDate, LastSleepTimePicker.Time);
 
         return new BabyModel
         {
             Name = NameEntry.Text.Trim(),
-            DateOfBirth = CombineDateAndTime(DateOfBirthPicker.Date, TimeSpan.Zero),
+            DateOfBirth = CombineDateAndTime(dateOfBirth, TimeSpan.Zero),
             WeightInLbs = weightInLbs,
             HeightInFt = heightInFt,
             LastFeed = lastFeed,
@@ -155,20 +173,9 @@ public partial class AddBabyPage : ContentPage
         };
     }
 
-    private static bool TryParsePositiveDouble(string? value, out double parsedValue)
+    private static DateTime CombineDateAndTime(DateTime date, TimeSpan? time)
     {
-        var styles = NumberStyles.Float | NumberStyles.AllowThousands;
-
-        var didParse = double.TryParse(value, styles, CultureInfo.CurrentCulture, out parsedValue)
-            || double.TryParse(value, styles, CultureInfo.InvariantCulture, out parsedValue);
-
-        return didParse && parsedValue >= 0;
-    }
-
-    private static DateTime CombineDateAndTime(DateTime? date, TimeSpan? time)
-    {
-        var resolvedDate = date ?? DateTime.Now.Date;
         var resolvedTime = time ?? TimeSpan.Zero;
-        return DateTime.SpecifyKind(resolvedDate.Date + resolvedTime, DateTimeKind.Local);
+        return DateTime.SpecifyKind(date.Date + resolvedTime, DateTimeKind.Local);
     }
 }

@@ -14,6 +14,8 @@ namespace GuardianAngel.Tests.Services
     //every feature's tables. A failure here after a model change usually means the migration for it was not generated.
     public class MigrationTests : DatabaseTest
     {
+        private static readonly TimeSpan StartupTimeout = TimeSpan.FromSeconds(10);
+
         [Fact]
         public async Task FirstServiceCall_OnEmptyDatabase_AppliesEveryMigration()
         {
@@ -134,6 +136,49 @@ namespace GuardianAngel.Tests.Services
             using TestServices restarted = await StartServicesAsync();
 
             Assert.Equal(baby.Id, Assert.Single(restarted.BabyProfiles.BabyProfiles).Id);
+        }
+
+        [Fact]
+        public async Task Startup_WithAbandonedMigrationLock_OnUpToDateDatabase_Finishes()
+        {
+            CancellationToken ct = TestContext.Current.CancellationToken;
+
+            BabyModel baby = TestData.Baby();
+
+            using (TestServices services = await StartServicesAsync())
+            {
+                await services.BabyProfiles.AddAsync(baby);
+            }
+
+            await AbandonMigrationLockAsync(ct);
+
+            //The timeout makes a regression fail instead of hanging: EF Core waits for the lock with no timeout of its own
+            using TestServices restarted = await StartServicesAsync().WaitAsync(StartupTimeout, ct);
+
+            Assert.Equal(baby.Id, Assert.Single(restarted.BabyProfiles.BabyProfiles).Id);
+        }
+
+        [Fact]
+        public async Task Startup_WithAbandonedMigrationLock_AndPendingMigrations_AppliesThem()
+        {
+            CancellationToken ct = TestContext.Current.CancellationToken;
+
+            //A database with no migration applied, so every one is pending
+            await AbandonMigrationLockAsync(ct);
+
+            using TestServices services = await StartServicesAsync().WaitAsync(StartupTimeout, ct);
+
+            await using TrackerContext db = await Database.ContextFactory.CreateDbContextAsync(ct);
+
+            Assert.Empty(await db.Database.GetPendingMigrationsAsync(ct));
+        }
+
+        //Takes EF Core's own migration lock and never releases it, which is what a process killed during a migration leaves behind
+        private async Task AbandonMigrationLockAsync(CancellationToken ct)
+        {
+            await using TrackerContext db = await Database.ContextFactory.CreateDbContextAsync(ct);
+
+            await db.GetService<IHistoryRepository>().AcquireDatabaseLockAsync(ct);
         }
     }
 }

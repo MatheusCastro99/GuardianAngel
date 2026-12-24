@@ -18,17 +18,21 @@
         <ScrollView>
             <VerticalStackLayout Padding="20" Spacing="18">
                 <Border BackgroundColor="{DynamicResource GuardianAngelSurface}" StrokeThickness="0" Padding="20" Margin="0,8,0,0">
-                    <!--The palette switch sits at the top right, beside the greeting line only, so the title and the sentence below keep the full width.
-                        Windows keeps it on the tab row footer instead (ShellTabBarFooter)-->
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
-                        <Label Grid.Row="0" Text="Good morning" Style="{StaticResource BodyText}" FontAttributes="Bold" VerticalOptions="Center" />
-                        <controls:PaletteSwitchView Grid.Row="0" Grid.Column="1"
+                    <!--The palette switch sits at the top right, beside the greeting only, so the sentence below keeps the full width.
+                        Windows keeps it on the tab row footer instead (ShellTabBarFooter). When a word of the greeting wouldn't fit beside the switch
+                        (large text), the greeting moves to its own full-width row under it (LayOutGreeting)-->
+                    <Grid x:Name="GreetingGrid" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="8" SizeChanged="OnGreetingSizeChanged">
+                        <!--PageTitle wraps rather than truncating, so the headline stays whole at phone width and large text.
+                            The wrapping grid holds the hidden label that measures the greeting's widest word, so that label adds no height-->
+                        <Grid x:Name="GreetingCell" Grid.Row="0" VerticalOptions="Center">
+                            <Label x:Name="GreetingLabel" Text="{Binding GreetingText}" Style="{StaticResource PageTitle}" />
+                        </Grid>
+                        <controls:PaletteSwitchView x:Name="GreetingPaletteSwitch"
+                                                    Grid.Row="0" Grid.Column="1"
                                                     Padding="0"
                                                     HorizontalOptions="End"
                                                     IsVisible="{OnPlatform Default=True, WinUI=False}" />
-                        <!--PageTitle wraps rather than truncating, so the headline stays whole at phone width and large text-->
-                        <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding CountdownText}" Style="{StaticResource PageTitle}" />
-                        <Label Grid.Row="2" Grid.ColumnSpan="2" Text="Your little routine is looking calm and steady today." Style="{StaticResource BodyText}" />
+                        <Label x:Name="CalmLabel" Grid.Row="1" Grid.ColumnSpan="2" Text="Your little routine is looking calm and steady today." Style="{StaticResource BodyText}" />
                     </Grid>
                 </Border>
 
@@ -143,14 +147,14 @@
                                                         StrokeThickness="0"
                                                         HorizontalOptions="End"
                                                         VerticalOptions="Start">
-                                                    <Label Text="{Binding WeightInLbs, StringFormat='{}{0:F1} lbs'}" Style="{StaticResource CaptionText}" />
+                                                    <Label Text="{Binding WeightInLbs, StringFormat='{}{0:0.##} lbs'}" Style="{StaticResource CaptionText}" />
                                                 </Border>
                                             </Grid>
 
                                             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
                                                 <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="2">
                                                     <Label Text="Height" Style="{StaticResource CaptionText}" />
-                                                    <Label Text="{Binding HeightInFt, StringFormat='{}{0:F1} ft'}" Style="{StaticResource BodyText}" />
+                                                    <Label Text="{Binding HeightInFt, StringFormat='{}{0:0.##} ft'}" Style="{StaticResource BodyText}" />
                                                 </VerticalStackLayout>
 
                                                 <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="2">

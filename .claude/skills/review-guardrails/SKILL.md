@@ -62,6 +62,7 @@ For each check, confirm it with evidence from the code (`file:line`), not from m
 - A change to the EF model (the `TrackerContext` configuration, or a mapped property) comes with a generated migration in `Core/Persistence/Migrations` (made through `tools/GuardianAngel.DesignTime`, never hand-written). Flag a diff that changes the model with no new migration; logic that isn't mapped needs none, and `HasPendingModelChanges` (in `MigrationTests`) is the test.
 - A merged migration is never edited or deleted: a fix is a new migration. The snapshot and the designer files are generated; a hand edit to them is a violation.
 - Nothing calls `EnsureCreated`, and `Migrate` never runs inside an explicit transaction.
+- Startup migrates only when something is pending, and clears an abandoned lock first (`EfTrackerDbService.CreateDatabaseAsync`). Flag an unconditional `MigrateAsync` at startup, or a startup migration of an existing database that doesn't drop `__EFMigrationsLock` first: EF Core waits for that lock with no timeout.
 - `MigrationTests` pass (`HasPendingModelChanges` is false, and rows written at `InitialCreate` survive the upgrade to the latest migration).
 - Neither the app project nor the test project references `Microsoft.EntityFrameworkCore.Design`, and the app project doesn't compile `tools/**`.
 - A Core file left out of the test project because it needs a MAUI API is left out of `tools/GuardianAngel.DesignTime` too (the same list, ADR-018). Flag a diff that changes one list and not the other.

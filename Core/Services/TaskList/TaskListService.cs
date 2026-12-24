@@ -23,9 +23,11 @@ namespace GuardianAngel.Core.Services.TaskList
 
             if (orderByUpcomingDate)
             {
+                DateTime today = DateTime.Today;
+
                 return filteredTasks
-                    .OrderBy(task => task is AppointmentModel appointment && appointment.AppointmentDate.HasValue ? 0 : 1)
-                    .ThenBy(task => (task as AppointmentModel)?.AppointmentDate ?? DateTime.MaxValue)
+                    .OrderBy(task => GetUpcomingKey(task, today).Group)
+                    .ThenBy(task => GetUpcomingKey(task, today).Ticks)
                     .ThenByDescending(task => task.TaskPriority);
             }
 
@@ -38,6 +40,19 @@ namespace GuardianAngel.Core.Services.TaskList
 
             return filteredTasks
                 .OrderByDescending(task => task.TaskPriority);
+        }
+
+        //The sort key of the "Upcoming first" order, in three groups: open appointments from today on, soonest first; then tasks
+        //(and any appointment with no date), by priority; then past or completed appointments, most recent first. "Past" is by day,
+        //so today's appointments stay upcoming until the day is over.
+        private static (int Group, long Ticks) GetUpcomingKey(TaskModel task, DateTime today)
+        {
+            if (task is not AppointmentModel { AppointmentDate: DateTime date } appointment)
+                return (1, 0);
+
+            long startTicks = (date.Date + (appointment.AppointmentStartTime ?? TimeSpan.Zero)).Ticks;
+
+            return !appointment.IsCompleted && date.Date >= today ? (0, startTicks) : (2, -startTicks);
         }
 
         public IEnumerable<AppointmentModel> GetAppointments(Guid? associatedBabyId = null) //return a list of AppointmentModel objects from the Tasks collection, 

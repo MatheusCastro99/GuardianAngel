@@ -213,9 +213,9 @@ Should answer:
 
 The dashboard should feel supportive and informative, not overloaded.
 
-On Android the greeting card carries the boy / girl palette switch at its top right, beside the greeting line; on Windows the switch stays on the tab row. The dashboard refreshes when the app comes back from the background, so the countdown, the week count, the ages and the vaccine tags are never a day stale.
+The greeting is the card's headline and follows the hour: "Good morning" (05:00–11:59), "Good afternoon" (12:00–17:59) or "Good evening" (18:00–04:59). On Android the greeting card carries the boy / girl palette switch at its top right, beside the greeting, and when a word of the greeting would not fit beside it (large text) the greeting takes its own full-width row under the switch; on Windows the switch stays on the tab row. The dashboard refreshes when it appears and when the app comes back from the background, so the greeting, the week count, the ages and the vaccine tags are never stale.
 
-The countdown headline wraps instead of truncating, so it is never cut off on a phone. The three stat tiles read Week, Tasks and Babies over one short line: "Nothing planned" or "{n} planned", "None yet" or "{n} done", "None yet", "1 baby" or "{n} babies". The tiles sit side by side; when a title would not fit its column (a narrow phone or large text) they become three full-width rows, emoji on the left. Android is locked to portrait: the lock is set on the app's only Android activity, so it covers the whole app on every Android device, and a landscape phone would leave too little height for the lists and forms (#176). One exception: Android 16 ignores the lock on large screens (sw600dp and up) for apps that target API 36.
+The greeting wraps instead of truncating, so it is never cut off on a phone. The three stat tiles read Week, Tasks and Babies over one short line: "Nothing planned" or "{n} planned", "None yet" or "{n} done", "None yet", "1 baby" or "{n} babies". The tiles sit side by side; when a title would not fit its column (a narrow phone or large text) they become three full-width rows, emoji on the left. Android is locked to portrait: the lock is set on the app's only Android activity, so it covers the whole app on every Android device, and a landscape phone would leave too little height for the lists and forms (#176). One exception: Android 16 ignores the lock on large screens (sw600dp and up) for apps that target API 36.
 
 Each baby card can carry one gentle vaccine tag under the age: "Due today: {vaccine}" or "Due soon: {vaccine}". Due today wins over due soon. For several vaccines the tag reads "{label}: N vaccines · check baby profile". Overdue never shows on the dashboard (it stays a gentle reminder on the profile). The tag is spelled out in words, never color alone, and uses the soft blue DueTag style with no alarm styling.
 
@@ -232,6 +232,8 @@ Should answer:
 - What is next?
 
 Checklist items should be easy to scan, easy to complete, and visually calm.
+
+With "Upcoming first" on, the list reads in three groups: open appointments dated today or later (by date, then start time, then priority), then tasks by priority, then past or completed appointments, most recent first. "Past" is by day, so today's appointments stay upcoming until the day is over.
 
 Edit and delete are 48x48 icon buttons with screen-reader labels. Deleting a task or appointment asks first. On a narrow card (a phone: less than 280 dp left for the title with all three beside it) the done box stays beside the title and edit and delete move onto the priority chip row, right-aligned with an 8 dp gap; on a wide card (a Windows window) all three sit beside the title. With large text, whatever sits beside the title drops under it when a word would not fit.
 
@@ -252,6 +254,8 @@ Should answer:
 - What is available or free?
 
 Calendar views should prioritize readability and schedule awareness without becoming visually heavy.
+
+The week starts on the first day of the device's culture, the same as Home's week count.
 
 The baby filter sits on the title row, to the right of the left-aligned title, so the time grid keeps its height on a short phone. On Android one tap on an appointment opens its editor; double tap works everywhere and, on an empty slot, adds a care moment.
 
@@ -317,6 +321,8 @@ The add/edit flow should be direct, streamlined, and supportive.
 Each modal opens with a compact header: the title (`PageTitle`) and one encouraging caption (`CaptionText`) on the page background, with no card, scrolling away with the form. Modals keep clear of the system bars (`SafeAreaEdges`), so scrolled content stops below the status bar and above the navigation bar.
 
 Add task pins Cancel and Save under the scrolling form, so they are in view when it opens and above the keyboard (the page resizes for the keyboard on Android). A date field fills its whole border, so a tap on the field (outside its thin padding) opens the date dialog. Name and task text start with a capital letter on the keyboard.
+
+A date field always holds a date: on Windows, clicking the selected day again keeps it (`WinUIDatePicker`). A form saved with a date missing, or an appointment with a time missing, shows an alert and keeps what was entered.
 
 Favor:
 

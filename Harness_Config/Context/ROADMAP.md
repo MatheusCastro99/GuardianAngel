@@ -324,6 +324,7 @@ Epic: Issue #92. Sub-phases run in order, one issue and one PR each.
 - MSIX packaging (today `WindowsPackageType` is `None`), the Partner Center account, a Microsoft Store build and a signed GitHub download from the same tag, Store certification, and smoke and upgrade tests
 - The Windows `Publisher` (`CN=…`) and the Store identity name from the Partner Center reservation; `PublisherDisplayName` must match the Partner Center publisher name (`Matheus Castro`); and the Start-menu icon check (an unpackaged build has no tile)
 - The signing format and the certificate for the download are open on #178
+- Nothing shows while the app starts on Windows: measure startup on the MSIX build first, then choose what to show (#233)
 
 > 8.7 Store listings and v1.0 (Issue #174):
 

@@ -5,6 +5,7 @@ using GuardianAngel.UI.Services;
 using Syncfusion.Maui.DataSource.Extensions;
 using Syncfusion.Maui.Scheduler;
 using System.Collections.ObjectModel;
+using System.Globalization;
 
 
 namespace GuardianAngel.UI.Pages;
@@ -21,6 +22,9 @@ public partial class CalendarPage : ContentPage
     public CalendarPage(ITaskListService taskListService, IBabyProfileService babyProfileService, IBabyFilterService babyFilterService)
     {
         InitializeComponent();
+
+        //The scheduler starts its week on Sunday unless told otherwise. Home's week count follows the culture too
+        Calendar.FirstDayOfWeek = CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
 
         _taskListService = taskListService;
         _babyProfileService = babyProfileService;
@@ -184,12 +188,12 @@ public partial class CalendarPage : ContentPage
 
     private async Task AddNewAppointment(DateTime? AppointmentDate) //Triggers AddTaskPage Modal with the specified DateTime from event handler
     {
-        await Navigation.PushModalAsync(new AddTaskPage(_taskListService, _babyFilterService, AppointmentDate));
+        await ModalGuard.PushOnceAsync(Navigation, () => new AddTaskPage(_taskListService, _babyFilterService, AppointmentDate));
     }
 
     private async Task EditAppointment(AppointmentModel appointmentToEdit) //Triggers AddTaskPage Modal with the specified AppointmentModel
     {                                                                       //from event handler
         if (appointmentToEdit is null) return;
-        await Navigation.PushModalAsync(new AddTaskPage(_taskListService, _babyFilterService, appointmentToEdit));
+        await ModalGuard.PushOnceAsync(Navigation, () => new AddTaskPage(_taskListService, _babyFilterService, appointmentToEdit));
     }
 }

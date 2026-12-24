@@ -7,8 +7,8 @@ namespace GuardianAngel.Tests.Services.TaskList
     //reorder the cache itself.
     public class TaskSortingTests : DatabaseTest
     {
-        private static AppointmentModel AppointmentInDays(string name, int days, int priority) =>
-            new("Riverside Clinic", DateTime.Today.AddDays(days), new TimeSpan(9, 0, 0), new TimeSpan(9, 30, 0), priority, name, "");
+        private static AppointmentModel AppointmentInDays(string name, int days, int priority, int startHour = 9) =>
+            new("Riverside Clinic", DateTime.Today.AddDays(days), new TimeSpan(startHour, 0, 0), new TimeSpan(startHour, 30, 0), priority, name, "");
 
         private static string[] Names(IEnumerable<TaskModel> tasks) => tasks.Select(x => x.TaskName).ToArray();
 
@@ -41,7 +41,7 @@ namespace GuardianAngel.Tests.Services.TaskList
         }
 
         [Fact]
-        public async Task GetTasks_OrderByUpcomingDate_PutsAppointmentsFirstByDateThenTasksByPriority()
+        public async Task GetTasks_OrderByUpcomingDate_PutsUpcomingAppointmentsThenTasksThenPastOnes()
         {
             using TestServices services = await StartServicesAsync();
             await services.Tasks.AddAsync(TestData.Task("Task low", priority: 1));
@@ -50,7 +50,68 @@ namespace GuardianAngel.Tests.Services.TaskList
             await services.Tasks.AddAsync(AppointmentInDays("Tomorrow", days: 1, priority: 1));
             await services.Tasks.AddAsync(AppointmentInDays("Last week", days: -7, priority: 3));
 
-            Assert.Equal(["Last week", "Tomorrow", "Next month", "Task high", "Task low"], Names(services.Tasks.GetTasks(orderByUpcomingDate: true)));
+            Assert.Equal(["Tomorrow", "Next month", "Task high", "Task low", "Last week"], Names(services.Tasks.GetTasks(orderByUpcomingDate: true)));
+        }
+
+        [Fact]
+        public async Task GetTasks_OrderByUpcomingDate_SameDay_OrdersByStartTimeBeforePriority()
+        {
+            using TestServices services = await StartServicesAsync();
+            await services.Tasks.AddAsync(AppointmentInDays("Afternoon", days: 2, priority: 5, startHour: 15));
+            await services.Tasks.AddAsync(AppointmentInDays("Morning", days: 2, priority: 1, startHour: 8));
+
+            Assert.Equal(["Morning", "Afternoon"], Names(services.Tasks.GetTasks(orderByUpcomingDate: true)));
+        }
+
+        //"Past" is by day: an appointment whose start time has passed stays upcoming until its day is over
+        [Fact]
+        public async Task GetTasks_OrderByUpcomingDate_TodaysAppointment_IsUpcoming()
+        {
+            using TestServices services = await StartServicesAsync();
+            await services.Tasks.AddAsync(TestData.Task("Task", priority: 5));
+            await services.Tasks.AddAsync(AppointmentInDays("Tomorrow", days: 1, priority: 1));
+            await services.Tasks.AddAsync(AppointmentInDays("Today at midnight", days: 0, priority: 1, startHour: 0));
+
+            Assert.Equal(["Today at midnight", "Tomorrow", "Task"], Names(services.Tasks.GetTasks(orderByUpcomingDate: true)));
+        }
+
+        [Fact]
+        public async Task GetTasks_OrderByUpcomingDate_CompletedFutureAppointment_GoesAfterTheTasks()
+        {
+            AppointmentModel done = AppointmentInDays("Done next week", days: 7, priority: 5);
+
+            using TestServices services = await StartServicesAsync();
+            await services.Tasks.AddAsync(done);
+            await services.Tasks.AddAsync(TestData.Task("Task", priority: 1));
+            await services.Tasks.AddAsync(AppointmentInDays("Open next month", days: 30, priority: 1));
+            await services.Tasks.SetCompletionAsync(done.Id, true);
+
+            Assert.Equal(["Open next month", "Task", "Done next week"], Names(services.Tasks.GetTasks(orderByUpcomingDate: true)));
+        }
+
+        [Fact]
+        public async Task GetTasks_OrderByUpcomingDate_PastAppointments_AreMostRecentFirst()
+        {
+            using TestServices services = await StartServicesAsync();
+            await services.Tasks.AddAsync(AppointmentInDays("Last month", days: -30, priority: 5));
+            await services.Tasks.AddAsync(AppointmentInDays("Yesterday morning", days: -1, priority: 5, startHour: 8));
+            await services.Tasks.AddAsync(AppointmentInDays("Yesterday afternoon", days: -1, priority: 1, startHour: 15));
+
+            Assert.Equal(["Yesterday afternoon", "Yesterday morning", "Last month"], Names(services.Tasks.GetTasks(orderByUpcomingDate: true)));
+        }
+
+        [Fact]
+        public async Task GetTasks_OrderByUpcomingDate_AppointmentWithNoDate_SortsWithTheTasks()
+        {
+            AppointmentModel undated = AppointmentInDays("No date", days: 1, priority: 3);
+
+            using TestServices services = await StartServicesAsync();
+            await services.Tasks.AddAsync(TestData.Task("Task low", priority: 1));
+            await services.Tasks.AddAsync(AppointmentInDays("Tomorrow", days: 1, priority: 1));
+            await services.Tasks.AddAsync(undated);
+            undated.AppointmentDate = null;
+
+            Assert.Equal(["Tomorrow", "No date", "Task low"], Names(services.Tasks.GetTasks(orderByUpcomingDate: true)));
         }
 
         [Fact]

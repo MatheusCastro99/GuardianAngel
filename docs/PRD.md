@@ -1,7 +1,7 @@
 # Product Requirements Document: GuardianAngel
 
 ## Purpose
-GuardianAngel is an offline-first parenting companion that helps parents and caregivers manage and track essential baby care activities and preparation tasks. The app organizes tasks by priority and completion status, schedules appointments on an integrated calendar, keeps a profile for each baby (tasks and appointments can be linked to one) with a built-in, read-only US CDC vaccine list, a disclaimer, per-baby vaccination records, and each vaccine's status, and offers a home dashboard with a countdown timer to the expected due date. A companion character and gentle toast feedback keep the experience warm and encouraging, and a boy / girl palette lets the family choose the app's look. An optional chat lets caregivers ask the companion, Cub, for tips and basic questions through Claude, on their own API key; it is the app's only off-device call. Data is stored locally on the device (SQLite).
+GuardianAngel is an offline-first parenting companion that helps parents and caregivers manage and track essential baby care activities and preparation tasks. The app organizes tasks by priority and completion status, schedules appointments on an integrated calendar, keeps a profile for each baby (tasks and appointments can be linked to one) with a built-in, read-only US CDC vaccine list, a disclaimer, per-baby vaccination records, and each vaccine's status, and offers a home dashboard with a time-of-day greeting and a summary of the week, tasks and babies. A companion character and gentle toast feedback keep the experience warm and encouraging, and a boy / girl palette lets the family choose the app's look. An optional chat lets caregivers ask the companion, Cub, for tips and basic questions through Claude, on their own API key; it is the app's only off-device call. Data is stored locally on the device (SQLite).
 
 ## Technical Specifications
 - **Language**: C#
@@ -84,7 +84,8 @@ GuardianAngel/
 │   ├── Services/
 │   │   ├── Baby/
 │   │   │   ├── BabyProfileService.cs - In-memory cache and single source of truth for baby profiles
-│   │   │   └── BabyFilterService.cs - Baby selection options shared by the checklist, calendar and task entry
+│   │   │   ├── BabyFilterService.cs - Baby selection options shared by the checklist, calendar and task entry
+│   │   │   └── MeasurementInput.cs - Formats and parses the weight and height typed on the profile form
 │   │   ├── TaskList/
 │   │   │   └── TaskListService.cs - In-memory cache and single source of truth for tasks and appointments
 │   │   ├── Vaccine/
@@ -126,7 +127,7 @@ GuardianAngel/
 │   └── ClaudeCubChatClient.cs - Cub's chat replies from Claude (Haiku 5.5) on the user's own key
 ├── UI/
 │   ├── Pages/
-│   │   ├── MainPage.xaml(.cs) - Due date countdown and home dashboard
+│   │   ├── MainPage.xaml(.cs) - Home dashboard: greeting, summary tiles, Cub and baby profiles
 │   │   ├── ChecklistPage.xaml(.cs) - Task list with filters and sorting
 │   │   ├── AddTaskPage.xaml(.cs) - Task and appointment creation / edit interface
 │   │   ├── AddBabyPage.xaml(.cs) - Baby profile creation / edit interface
@@ -146,6 +147,7 @@ GuardianAngel/
 │   │   ├── ToastService.cs - Toast feedback for successful actions
 │   │   ├── AlertService.cs - Alerts for failures the user must acknowledge
 │   │   ├── PaletteService.cs - Applies the boy or girl palette and remembers the choice
+│   │   ├── ModalGuard.cs - Opens the add and edit forms one at a time, so a double tap can't stack two
 │   │   ├── WordFit.cs - Measures the widest word of a label or button, so a row can move things aside before a word breaks mid-word
 │   │   └── CrowdedGrid.cs - Stacks a two-cell form row when a cell is too wide for its half (large text)
 │   └── Converters/
