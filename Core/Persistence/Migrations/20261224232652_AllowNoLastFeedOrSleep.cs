@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace GuardianAngel.Core.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class AddExpectedBabyAndSex : Migration
+    public partial class AllowNoLastFeedOrSleep : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -26,33 +26,11 @@ namespace GuardianAngel.Core.Persistence.Migrations
                 nullable: true,
                 oldClrType: typeof(DateTime),
                 oldType: "TEXT");
-
-            migrationBuilder.AddColumn<bool>(
-                name: "IsExpected",
-                table: "BabyProfiles",
-                type: "INTEGER",
-                nullable: false,
-                defaultValue: false);
-
-            migrationBuilder.AddColumn<int>(
-                name: "Sex",
-                table: "BabyProfiles",
-                type: "INTEGER",
-                nullable: false,
-                defaultValue: 0);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "IsExpected",
-                table: "BabyProfiles");
-
-            migrationBuilder.DropColumn(
-                name: "Sex",
-                table: "BabyProfiles");
-
             migrationBuilder.AlterColumn<DateTime>(
                 name: "LastSleep",
                 table: "BabyProfiles",

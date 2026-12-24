@@ -214,6 +214,8 @@ A change to the EF model (the `TrackerContext` configuration, or a mapped proper
 3. EF writes the migration files into `Core/Persistence/Migrations`, but it writes the updated `TrackerContextModelSnapshot.cs` under `tools/GuardianAngel.DesignTime/GuardianAngel/Core/Persistence/Migrations` (it only looks for the snapshot inside the project's own folder). Move that file over `Core/Persistence/Migrations/TrackerContextModelSnapshot.cs` and delete the stray `tools/GuardianAngel.DesignTime/GuardianAngel` folder. Left there, the stray file is compiled into the design-time project next to the real one and the build fails on duplicate types.
 4. `node .claude/scripts/check.cjs fast`. `MigrationTests` fail when the snapshot and the model disagree, and when rows written at `InitialCreate` don't survive the upgrade.
 
+A migration that changes a column rebuilds the SQLite table, which is not atomic (ADR-002): generate it apart from added columns, and if it rebuilds a table other than `BabyProfiles`, drop that table's `ef_temp_` copy in `EfTrackerDbService.CreateDatabaseAsync` too.
+
 Never edit or delete a migration that is merged: add a new one. `dotnet ef migrations list` (same two project options) shows what the snapshot knows.
 
 ### Secrets at build time

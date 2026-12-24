@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace GuardianAngel.Core.Persistence.Migrations
 {
     [DbContext(typeof(TrackerContext))]
-    [Migration("20261224225512_AddExpectedBabyAndSex")]
-    partial class AddExpectedBabyAndSex
+    [Migration("20261224232652_AllowNoLastFeedOrSleep")]
+    partial class AllowNoLastFeedOrSleep
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
