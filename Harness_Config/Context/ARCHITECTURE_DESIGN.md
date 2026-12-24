@@ -167,6 +167,7 @@ Platforms/Windows/
 
 - ShellTabBarFooter.cs
 - WinUITapTargets.cs
+- WinUIDatePicker.cs
 
 UI/Converters/
 

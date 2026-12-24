@@ -243,8 +243,14 @@ public partial class AddVaccineRecordPage : ContentPage
         //A complete record needs no next date, so a date picked before the last dose was counted is dropped
         DateTime? nextDose = null;
 
-        if (!IsCompleted && NextDoseCheckBox.IsChecked && NextDosePicker.Date is { } nextDoseDate)
+        if (!IsCompleted && NextDoseCheckBox.IsChecked)
         {
+            if (NextDosePicker.Date is not { } nextDoseDate)
+            {
+                await DisplayAlertAsync("Next dose date missing", "Please pick the day of the next dose, or untick “Add a next dose date”.", "OK");
+                return null;
+            }
+
             nextDose = DateTime.SpecifyKind(nextDoseDate.Date, DateTimeKind.Local);
         }
 

@@ -53,6 +53,7 @@ namespace GuardianAngel
 #if WINDOWS
             WinUI.ShellTabBarFooter.Register();
             WinUI.WinUITapTargets.Register();
+            WinUI.WinUIDatePicker.Register();
 #endif
 
 #if DEBUG

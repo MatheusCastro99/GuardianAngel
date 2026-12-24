@@ -129,6 +129,12 @@ public partial class AddBabyPage : ContentPage
             return null;
         }
 
+        if (DateOfBirthPicker.Date is not { } dateOfBirth)
+        {
+            await DisplayAlertAsync("Required Field Missing", "Please pick your baby's date of birth.", "OK");
+            return null;
+        }
+
         if (!MeasurementInput.TryParse(WeightEntry.Text, out var weightInLbs) || weightInLbs > MaxWeightInLbs)
         {
             await DisplayAlertAsync("Invalid Weight", $"Please enter a valid weight in pounds. (Max: {MaxWeightInLbs})", "OK");
@@ -141,13 +147,25 @@ public partial class AddBabyPage : ContentPage
             return null;
         }
 
-        var lastFeed = CombineDateAndTime(LastFeedDatePicker.Date, LastFeedTimePicker.Time);
-        var lastSleep = CombineDateAndTime(LastSleepDatePicker.Date, LastSleepTimePicker.Time);
+        if (LastFeedDatePicker.Date is not { } lastFeedDate)
+        {
+            await DisplayAlertAsync("Required Field Missing", "Please pick a date for the last feed.", "OK");
+            return null;
+        }
+
+        if (LastSleepDatePicker.Date is not { } lastSleepDate)
+        {
+            await DisplayAlertAsync("Required Field Missing", "Please pick a date for the last sleep.", "OK");
+            return null;
+        }
+
+        var lastFeed = CombineDateAndTime(lastFeedDate, LastFeedTimePicker.Time);
+        var lastSleep = CombineDateAndTime(lastSleepDate, LastSleepTimePicker.Time);
 
         return new BabyModel
         {
             Name = NameEntry.Text.Trim(),
-            DateOfBirth = CombineDateAndTime(DateOfBirthPicker.Date, TimeSpan.Zero),
+            DateOfBirth = CombineDateAndTime(dateOfBirth, TimeSpan.Zero),
             WeightInLbs = weightInLbs,
             HeightInFt = heightInFt,
             LastFeed = lastFeed,
@@ -155,10 +173,9 @@ public partial class AddBabyPage : ContentPage
         };
     }
 
-    private static DateTime CombineDateAndTime(DateTime? date, TimeSpan? time)
+    private static DateTime CombineDateAndTime(DateTime date, TimeSpan? time)
     {
-        var resolvedDate = date ?? DateTime.Now.Date;
         var resolvedTime = time ?? TimeSpan.Zero;
-        return DateTime.SpecifyKind(resolvedDate.Date + resolvedTime, DateTimeKind.Local);
+        return DateTime.SpecifyKind(date.Date + resolvedTime, DateTimeKind.Local);
     }
 }

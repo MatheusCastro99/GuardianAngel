@@ -15,6 +15,7 @@ public partial class AddTaskPage : ContentPage
     private const int MinPriority = 1;
     private const int MaxPriority = 10;
     private const int DefaultPriority = 5;
+    private static readonly TimeSpan LatestEndTime = new(23, 59, 0); //A time picker has no 24:00
     private int _priority = DefaultPriority;
     private Guid? _selectedAssociatedBabyId;
     TaskModel? taskOnEdit;
@@ -36,7 +37,8 @@ public partial class AddTaskPage : ContentPage
             IsAppointmentCheckBox.IsChecked = true;
             DateEntry.Date = dateTime;
             StartingTimeEntry.Time = dateTime.Value.TimeOfDay;
-            EndingTimeEntry.Time = dateTime.Value.TimeOfDay.Add(new TimeSpan(01, 0, 0));
+            TimeSpan anHourLater = dateTime.Value.TimeOfDay.Add(new TimeSpan(01, 0, 0));
+            EndingTimeEntry.Time = anHourLater < LatestEndTime ? anHourLater : LatestEndTime; //The 11 PM slot ends the same day
         }
 
         Debug.WriteLine("Creating New Task");
@@ -254,6 +256,18 @@ public partial class AddTaskPage : ContentPage
         if (IsAppointmentCheckBox.IsChecked && string.IsNullOrWhiteSpace(LocationEntry.Text))
         {
             await DisplayAlertAsync("Required Field Missing", "Please fill in the task location.", "OK");
+            return false;
+        }
+
+        if (IsAppointmentCheckBox.IsChecked && DateEntry.Date is null)
+        {
+            await DisplayAlertAsync("Required Field Missing", "Please pick a date for this appointment.", "OK");
+            return false;
+        }
+
+        if (IsAppointmentCheckBox.IsChecked && (StartingTimeEntry.Time is null || EndingTimeEntry.Time is null))
+        {
+            await DisplayAlertAsync("Required Field Missing", "Please pick a start and an end time.", "OK");
             return false;
         }
 
