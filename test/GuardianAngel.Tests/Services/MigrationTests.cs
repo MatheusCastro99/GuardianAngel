@@ -81,14 +81,19 @@ namespace GuardianAngel.Tests.Services
                     """, ct);
             }
 
-            //The app's first call migrates to the latest schema. Every later migration has to carry these rows over.
-            //With InitialCreate as the only migration this upgrade is a no-op today; the test earns its keep from the second one on.
+            //The app's first call migrates to the latest schema. Every later migration has to carry these rows over, including
+            //one that rebuilds a table other rows point at.
             using TestServices services = await StartServicesAsync();
 
             BabyModel baby = Assert.Single(services.BabyProfiles.BabyProfiles);
             Assert.Equal(babyId, baby.Id);
             Assert.Equal("Olivia", baby.Name);
             Assert.Equal(12.5, baby.WeightInLbs);
+            Assert.Equal(2.1, baby.HeightInFt);
+            Assert.Equal(new DateTime(2026, 11, 1, 8, 0, 0), baby.LastFeed);
+            Assert.Equal(new DateTime(2026, 11, 1, 7, 0, 0), baby.LastSleep);
+            Assert.False(baby.IsExpected);
+            Assert.Equal(BabySex.Unknown, baby.Sex);
 
             TaskModel task = Assert.Single(services.Tasks.Tasks, x => x is not AppointmentModel);
             Assert.Equal(taskId, task.Id);

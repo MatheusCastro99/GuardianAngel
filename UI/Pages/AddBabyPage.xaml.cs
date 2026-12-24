@@ -37,10 +37,10 @@ public partial class AddBabyPage : ContentPage
         DateOfBirthPicker.Date = babyProfileOnEdit.DateOfBirth.Date;
         WeightEntry.Text = MeasurementInput.Format(babyProfileOnEdit.WeightInLbs);
         HeightEntry.Text = MeasurementInput.Format(babyProfileOnEdit.HeightInFt);
-        LastFeedDatePicker.Date = babyProfileOnEdit.LastFeed.Date;
-        LastFeedTimePicker.Time = babyProfileOnEdit.LastFeed.TimeOfDay;
-        LastSleepDatePicker.Date = babyProfileOnEdit.LastSleep.Date;
-        LastSleepTimePicker.Time = babyProfileOnEdit.LastSleep.TimeOfDay;
+        LastFeedDatePicker.Date = babyProfileOnEdit.LastFeed?.Date;
+        LastFeedTimePicker.Time = babyProfileOnEdit.LastFeed?.TimeOfDay;
+        LastSleepDatePicker.Date = babyProfileOnEdit.LastSleep?.Date;
+        LastSleepTimePicker.Time = babyProfileOnEdit.LastSleep?.TimeOfDay;
     }
 
     private void ApplyDefaultValues()

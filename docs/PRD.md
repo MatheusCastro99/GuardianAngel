@@ -30,14 +30,17 @@ AppointmentModel
 BabyModel
 ├── Id (Guid) - Unique identifier, created by the app
 ├── Name (string) - Baby's name
-├── DateOfBirth (DateTime) - Date of birth
+├── DateOfBirth (DateTime) - Date of birth, or the due date while the baby is expected
+├── Sex (BabySex) - Girl, Boy or Unknown (the default), optional
+├── IsExpected (bool) - Not born yet: set and cleared by the parent
 ├── WeightInLbs (double) - Weight in pounds
 ├── HeightInFt (double) - Height in feet
 ├── WeightUpdatedOn (DateTime?) - When the weight last changed (none when not measured)
 ├── HeightUpdatedOn (DateTime?) - When the height last changed (none when not measured)
-├── LastFeed (DateTime) - Time of the last feed
-├── LastSleep (DateTime) - Time of the last sleep
-└── AgeText (string, computed) - Display age, never stored
+├── LastFeed (DateTime?) - Time of the last feed (none while expected)
+├── LastSleep (DateTime?) - Time of the last sleep (none while expected)
+├── IsBorn (bool, computed) - Not expected and the date is not in the future, never stored
+└── AgeText (string, computed) - Display age, or the time to or since the due date, never stored
 
 VaccineModel (fixed catalog entry, never stored in the database)
 ├── Id (Guid) - Hardcoded, never regenerated (vaccination records reference it)
@@ -67,7 +70,8 @@ GuardianAngel/
 ├── Core/
 │   ├── Models/
 │   │   ├── Baby/
-│   │   │   └── BabyModel.cs - Data model for baby profiles (age computed from date of birth)
+│   │   │   ├── BabyModel.cs - Data model for baby profiles (age computed from date of birth)
+│   │   │   └── BabySex.cs - Girl, boy or not known
 │   │   ├── TaskList/
 │   │   │   ├── TaskModel.cs - Data model for tasks
 │   │   │   └── AppointmentModel.cs - Data model for appointments (extends tasks)

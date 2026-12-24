@@ -194,7 +194,8 @@ GuardianAngel/
 ├── Core/
 │   ├── Models/
 │   │   ├── Baby/
-│   │   │   └── BabyModel.cs
+│   │   │   ├── BabyModel.cs
+│   │   │   └── BabySex.cs
 │   │   ├── TaskList/
 │   │   │   ├── TaskModel.cs
 │   │   │   └── AppointmentModel.cs

@@ -41,6 +41,7 @@ namespace GuardianAngel.Core.Services.Baby
 
         public async Task AddAsync(BabyModel babyProfile)
         {
+            ClearUnbornDetails(babyProfile);
             RoundMeasurements(babyProfile);
             babyProfile.WeightUpdatedOn = StampMeasurement(babyProfile.WeightInLbs, 0, null);
             babyProfile.HeightUpdatedOn = StampMeasurement(babyProfile.HeightInFt, 0, null);
@@ -74,6 +75,7 @@ namespace GuardianAngel.Core.Services.Baby
                 return;
 
             //The dates are worked out here, against what is stored, so whatever dates the caller passed are ignored
+            ClearUnbornDetails(babyProfile);
             RoundMeasurements(babyProfile);
             babyProfile.WeightUpdatedOn = StampMeasurement(babyProfile.WeightInLbs, storedProfile.WeightInLbs, storedProfile.WeightUpdatedOn);
             babyProfile.HeightUpdatedOn = StampMeasurement(babyProfile.HeightInFt, storedProfile.HeightInFt, storedProfile.HeightUpdatedOn);
@@ -86,6 +88,18 @@ namespace GuardianAngel.Core.Services.Baby
             {
                 BabyProfiles[BabyProfiles.IndexOf(existingProfile)] = babyProfile;
             }
+        }
+
+        //An expected baby has nothing to measure or log yet
+        private static void ClearUnbornDetails(BabyModel babyProfile)
+        {
+            if (!babyProfile.IsExpected)
+                return;
+
+            babyProfile.WeightInLbs = 0;
+            babyProfile.HeightInFt = 0;
+            babyProfile.LastFeed = null;
+            babyProfile.LastSleep = null;
         }
 
         //Two decimals is what AddBabyPage shows when a profile is edited. Storing the same precision means saving an untouched
