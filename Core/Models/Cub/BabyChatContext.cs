@@ -10,14 +10,16 @@ namespace GuardianAngel.Core.Models.Cub
     public sealed class BabyChatContext
     {
         public string Name { get; }
+        public string Sex { get; }
         public string Age { get; }
         public string Height { get; }
         public string Weight { get; }
         public IReadOnlyList<string> Vaccines { get; } //One line per recorded vaccine, empty when none is recorded
 
-        private BabyChatContext(string name, string age, string height, string weight, IReadOnlyList<string> vaccines)
+        private BabyChatContext(string name, string sex, string age, string height, string weight, IReadOnlyList<string> vaccines)
         {
             Name = name;
+            Sex = sex;
             Age = age;
             Height = height;
             Weight = weight;
@@ -37,11 +39,22 @@ namespace GuardianAngel.Core.Models.Cub
 
             return new BabyChatContext(
                 baby.Name,
-                baby.AgeText,
+                DescribeSex(baby.Sex),
+                DescribeAge(baby),
                 DescribeMeasurement(baby.HeightInFt, "ft", baby.HeightUpdatedOn),
                 DescribeMeasurement(baby.WeightInLbs, "lbs", baby.WeightUpdatedOn),
                 vaccines);
         }
+
+        private static string DescribeSex(BabySex sex) => sex switch
+        {
+            BabySex.Girl => "girl",
+            BabySex.Boy => "boy",
+            _ => "not known"
+        };
+
+        //The countdown alone doesn't say there is no baby yet once the due date has passed
+        private static string DescribeAge(BabyModel baby) => baby.IsBorn ? baby.AgeText : $"{baby.AgeText} (not born yet)";
 
         //A value of 0 means it was never measured. A null date is a value saved before the dates existed.
         private static string DescribeMeasurement(double value, string unit, DateTime? updatedOn)
