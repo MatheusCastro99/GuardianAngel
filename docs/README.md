@@ -54,6 +54,8 @@ The current experience already includes an animated companion character (Cub wav
 
 - Create, edit, and delete baby profiles
 - Read-only profile page per baby, with edit and delete from there
+- Expected babies: tick "Not born yet" to keep just the name, due date and sex; the profile says how long until, or since, the due date
+- Optional sex, weight and height: sex shows on the profile when known, and a missing measurement reads "Not recorded"
 - "Last updated" date under a baby's weight and height on the profile
 - Built-in US CDC vaccine list (birth to 6 years) on each profile, with a disclaimer
 - Per-baby vaccination records (doses given, last and next dose dates), added and edited from the profile

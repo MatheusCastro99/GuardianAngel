@@ -40,7 +40,10 @@ BabyModel
 ├── LastFeed (DateTime?) - Time of the last feed (none while expected)
 ├── LastSleep (DateTime?) - Time of the last sleep (none while expected)
 ├── IsBorn (bool, computed) - Not expected and the date is not in the future, never stored
-└── AgeText (string, computed) - Display age, or the time to or since the due date, never stored
+├── AgeText (string, computed) - Display age, or the time to or since the due date, never stored
+├── WeightText / HeightText (string, computed) - "Not recorded" at 0, never stored
+├── HasWeightToShow (bool, computed) - Born and weighed: whether Home shows the weight, never stored
+└── ProfileHeaderText (string, computed) - Sex (when known) and age on the profile, never stored
 
 VaccineModel (fixed catalog entry, never stored in the database)
 ├── Id (Guid) - Hardcoded, never regenerated (vaccination records reference it)

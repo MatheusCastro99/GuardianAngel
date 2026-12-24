@@ -41,6 +41,19 @@ namespace GuardianAngel.Core.Models.Baby
             }
         }
 
+        //The rest of the display text is computed for the same reason. A 0 means not measured, so it is never shown as a value
+        public string WeightText => WeightInLbs == 0 ? "Not recorded" : $"{WeightInLbs:0.##} lbs";
+        public string HeightText => HeightInFt == 0 ? "Not recorded" : $"{HeightInFt:0.##} ft";
+        public bool HasWeightToShow => IsBorn && WeightInLbs != 0;
+
+        //The line under the name on the profile
+        public string ProfileHeaderText => Sex switch
+        {
+            BabySex.Girl => $"Girl · {AgeText}",
+            BabySex.Boy => $"Boy · {AgeText}",
+            _ => AgeText
+        };
+
         //Days under 1 month, months under 2 years, then years and months
         private static string FormatSpan(DateTime from, DateTime to)
         {

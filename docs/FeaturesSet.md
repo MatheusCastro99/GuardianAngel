@@ -22,6 +22,8 @@
 
 ✅ Baby Profile Management (Create, Update, Delete)
 
+✅ Expected babies (name, due date and sex, until the parent says the baby is born) and an optional sex on every profile
+
 ✅ Dependency Injection
 
 ✅ Guid-Based IDs

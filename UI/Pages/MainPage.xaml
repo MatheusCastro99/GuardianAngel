@@ -142,19 +142,21 @@
                                                 </VerticalStackLayout>
 
                                                 <Border Grid.Column="1"
+                                                        IsVisible="{Binding HasWeightToShow}"
                                                         Padding="10,6"
                                                         BackgroundColor="{DynamicResource GuardianAngelSecondary}"
                                                         StrokeThickness="0"
                                                         HorizontalOptions="End"
                                                         VerticalOptions="Start">
-                                                    <Label Text="{Binding WeightInLbs, StringFormat='{}{0:0.##} lbs'}" Style="{StaticResource CaptionText}" />
+                                                    <Label Text="{Binding WeightText}" Style="{StaticResource CaptionText}" />
                                                 </Border>
                                             </Grid>
 
-                                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                                            <!--An expected baby has no height, feed or sleep yet-->
+                                            <Grid IsVisible="{Binding IsBorn}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
                                                 <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="2">
                                                     <Label Text="Height" Style="{StaticResource CaptionText}" />
-                                                    <Label Text="{Binding HeightInFt, StringFormat='{}{0:0.##} ft'}" Style="{StaticResource BodyText}" />
+                                                    <Label Text="{Binding HeightText}" Style="{StaticResource BodyText}" />
                                                 </VerticalStackLayout>
 
                                                 <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="2">

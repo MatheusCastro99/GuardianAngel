@@ -217,6 +217,8 @@ The greeting is the card's headline and follows the hour: "Good morning" (05:00�
 
 The greeting wraps instead of truncating, so it is never cut off on a phone. The three stat tiles read Week, Tasks and Babies over one short line: "Nothing planned" or "{n} planned", "None yet" or "{n} done", "None yet", "1 baby" or "{n} babies". The tiles sit side by side; when a title would not fit its column (a narrow phone or large text) they become three full-width rows, emoji on the left. Android is locked to portrait: the lock is set on the app's only Android activity, so it covers the whole app on every Android device, and a landscape phone would leave too little height for the lists and forms (#176). One exception: Android 16 ignores the lock on large screens (sw600dp and up) for apps that target API 36.
 
+A baby card shows the name, the age (for an expected baby, the time to or since the due date), a weight pill, height, last feed and last sleep, and "View profile". For an expected baby the pill, height, feed and sleep are hidden. For a born baby with no weight the pill is hidden, and a missing height reads "Not recorded", never "0 ft". Sex is not shown on Home.
+
 Each baby card can carry one gentle vaccine tag under the age: "Due today: {vaccine}" or "Due soon: {vaccine}". Due today wins over due soon. For several vaccines the tag reads "{label}: N vaccines · check baby profile". Overdue never shows on the dashboard (it stays a gentle reminder on the profile). The tag is spelled out in words, never color alone, and uses the soft blue DueTag style with no alarm styling.
 
 ---
@@ -274,6 +276,8 @@ Should answer:
 - Which vaccines are on the schedule, and how far along is each one?
 
 The profile is read-only. Editing routes to AddBabyPage (ADR-004), vaccine records route to AddVaccineRecordPage (row tap or the pencil icon), and the profile is a pushed page with a back arrow (ADR-016). A pushed page (the profile and Chat) hides the Shell tab bar so nothing sits above the keyboard or the content; Windows keeps its top tab row, which also holds the palette switch (#197).
+
+The header reads the age under the name, with the sex before it when known ("Girl · 3 months old"). For an expected baby the Growth and Feeding & sleep cards are hidden; Vaccines stays for every baby. A weight or height that was never entered reads "Not recorded".
 
 Under each Growth value that has a date, a CaptionText line reads "Updated {date}" (the year shows only when it isn't this year). A value with no date shows nothing. The wording is neutral, with no staleness styling.
 

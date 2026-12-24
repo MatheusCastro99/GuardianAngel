@@ -1,4 +1,5 @@
 using GuardianAngel.Core.Models.Baby;
+using System.Globalization;
 
 namespace GuardianAngel.Tests.Models.Baby
 {
@@ -52,6 +53,46 @@ namespace GuardianAngel.Tests.Models.Baby
 
             Assert.False(baby.IsBorn);
             Assert.Equal("Baby due in 10 days", baby.AgeText);
+        }
+
+        [Fact]
+        public void MeasurementTexts_NotMeasured_ReadNotRecorded()
+        {
+            var baby = new BabyModel { DateOfBirth = DateTime.Today.AddMonths(-3) };
+
+            Assert.Equal("Not recorded", baby.WeightText);
+            Assert.Equal("Not recorded", baby.HeightText);
+            Assert.False(baby.HasWeightToShow);
+        }
+
+        //In the device's culture, like the rest of the screen
+        [Fact]
+        public void MeasurementTexts_Measured_ShowTheValueAndUnit()
+        {
+            var baby = new BabyModel { DateOfBirth = DateTime.Today.AddMonths(-3), WeightInLbs = 13.25, HeightInFt = 2 };
+
+            Assert.Equal($"{13.25.ToString(CultureInfo.CurrentCulture)} lbs", baby.WeightText);
+            Assert.Equal("2 ft", baby.HeightText);
+            Assert.True(baby.HasWeightToShow);
+        }
+
+        [Fact]
+        public void HasWeightToShow_ExpectedBaby_IsFalse()
+        {
+            var baby = new BabyModel { DateOfBirth = DateTime.Today.AddDays(10), IsExpected = true, WeightInLbs = 7 };
+
+            Assert.False(baby.HasWeightToShow);
+        }
+
+        [Theory]
+        [InlineData(BabySex.Unknown, "3 months old")]
+        [InlineData(BabySex.Girl, "Girl · 3 months old")]
+        [InlineData(BabySex.Boy, "Boy · 3 months old")]
+        public void ProfileHeaderText_NamesTheSexOnlyWhenKnown(BabySex sex, string expected)
+        {
+            var baby = new BabyModel { DateOfBirth = DateTime.Today.AddMonths(-3), Sex = sex };
+
+            Assert.Equal(expected, baby.ProfileHeaderText);
         }
     }
 }
