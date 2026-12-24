@@ -29,6 +29,7 @@ public partial class AddBabyPage : ContentPage
 
         _babyProfileService = babyProfileService;
         _babyProfileOnEdit = babyProfileOnEdit;
+        ApplyDefaultValues(); //They stay for a feed or sleep the profile doesn't have
 
         HeaderTitleLabel.Text = "Edit baby profile";
         SaveButton.Text = "Update";
@@ -37,10 +38,20 @@ public partial class AddBabyPage : ContentPage
         DateOfBirthPicker.Date = babyProfileOnEdit.DateOfBirth.Date;
         WeightEntry.Text = MeasurementInput.Format(babyProfileOnEdit.WeightInLbs);
         HeightEntry.Text = MeasurementInput.Format(babyProfileOnEdit.HeightInFt);
-        LastFeedDatePicker.Date = babyProfileOnEdit.LastFeed.Date;
-        LastFeedTimePicker.Time = babyProfileOnEdit.LastFeed.TimeOfDay;
-        LastSleepDatePicker.Date = babyProfileOnEdit.LastSleep.Date;
-        LastSleepTimePicker.Time = babyProfileOnEdit.LastSleep.TimeOfDay;
+        NotBornCheckBox.IsChecked = !babyProfileOnEdit.IsBorn;
+        SexOption(babyProfileOnEdit.Sex).IsChecked = true;
+
+        if (babyProfileOnEdit.LastFeed is { } lastFeed)
+        {
+            LastFeedDatePicker.Date = lastFeed.Date;
+            LastFeedTimePicker.Time = lastFeed.TimeOfDay;
+        }
+
+        if (babyProfileOnEdit.LastSleep is { } lastSleep)
+        {
+            LastSleepDatePicker.Date = lastSleep.Date;
+            LastSleepTimePicker.Time = lastSleep.TimeOfDay;
+        }
     }
 
     private void ApplyDefaultValues()
@@ -49,10 +60,40 @@ public partial class AddBabyPage : ContentPage
         var recentSleep = now.AddHours(-2);
 
         DateOfBirthPicker.Date = now.Date;
+        UnknownSexOption.IsChecked = true;
         LastFeedDatePicker.Date = now.Date;
         LastFeedTimePicker.Time = now.TimeOfDay;
         LastSleepDatePicker.Date = recentSleep.Date;
         LastSleepTimePicker.Time = recentSleep.TimeOfDay;
+    }
+
+    private RadioButton SexOption(BabySex sex) => sex switch
+    {
+        BabySex.Girl => GirlOption,
+        BabySex.Boy => BoyOption,
+        _ => UnknownSexOption
+    };
+
+    private BabySex SelectedSex =>
+        GirlOption.IsChecked ? BabySex.Girl
+        : BoyOption.IsChecked ? BabySex.Boy
+        : BabySex.Unknown;
+
+    //The date means the due date while the box is ticked, and the fields that need a born baby are hidden.
+    //The date and whatever was typed are kept, so ticking the box by mistake loses nothing
+    private void OnNotBornCheckedChanged(object? sender, CheckedChangedEventArgs e)
+    {
+        string dateName = e.Value ? "Due date" : "Date of birth";
+
+        DateOfBirthLabel.Text = dateName;
+        SemanticProperties.SetHint(DateOfBirthPicker, dateName);
+        BornDetails.IsVisible = !e.Value;
+    }
+
+    //The label is part of the checkbox's tap target
+    private void OnNotBornLabelTapped(object? sender, TappedEventArgs e)
+    {
+        NotBornCheckBox.IsChecked = !NotBornCheckBox.IsChecked;
     }
 
     //Two-cell form rows stack when a cell is too wide for its half of the row (large text)
@@ -110,6 +151,8 @@ public partial class AddBabyPage : ContentPage
                 Id = _babyProfileOnEdit.Id,
                 Name = validatedProfile.Name,
                 DateOfBirth = validatedProfile.DateOfBirth,
+                Sex = validatedProfile.Sex,
+                IsExpected = validatedProfile.IsExpected,
                 WeightInLbs = validatedProfile.WeightInLbs,
                 HeightInFt = validatedProfile.HeightInFt,
                 LastFeed = validatedProfile.LastFeed,
@@ -135,15 +178,34 @@ public partial class AddBabyPage : ContentPage
             return null;
         }
 
+        var profile = new BabyModel
+        {
+            Name = NameEntry.Text.Trim(),
+            DateOfBirth = CombineDateAndTime(dateOfBirth, TimeSpan.Zero),
+            Sex = SelectedSex,
+            IsExpected = NotBornCheckBox.IsChecked
+        };
+
+        if (profile.IsExpected) //The hidden fields aren't read
+        {
+            return profile;
+        }
+
+        if (profile.DateOfBirth.Date > DateTime.Today)
+        {
+            await DisplayAlertAsync("That date is still ahead", "Pick the day your baby was born, or tick “Not born yet”.", "OK");
+            return null;
+        }
+
         if (!MeasurementInput.TryParse(WeightEntry.Text, out var weightInLbs) || weightInLbs > MaxWeightInLbs)
         {
-            await DisplayAlertAsync("Invalid Weight", $"Please enter a valid weight in pounds. (Max: {MaxWeightInLbs})", "OK");
+            await DisplayAlertAsync("Invalid Weight", $"Please enter a valid weight in pounds, or leave it empty. (Max: {MaxWeightInLbs})", "OK");
             return null;
         }
 
         if (!MeasurementInput.TryParse(HeightEntry.Text, out var heightInFt) || heightInFt > MaxHeightInFt)
         {
-            await DisplayAlertAsync("Invalid Height", $"Please enter a valid height in feet. (Max: {MaxHeightInFt})", "OK");
+            await DisplayAlertAsync("Invalid Height", $"Please enter a valid height in feet, or leave it empty. (Max: {MaxHeightInFt})", "OK");
             return null;
         }
 
@@ -159,18 +221,12 @@ public partial class AddBabyPage : ContentPage
             return null;
         }
 
-        var lastFeed = CombineDateAndTime(lastFeedDate, LastFeedTimePicker.Time);
-        var lastSleep = CombineDateAndTime(lastSleepDate, LastSleepTimePicker.Time);
+        profile.WeightInLbs = weightInLbs;
+        profile.HeightInFt = heightInFt;
+        profile.LastFeed = CombineDateAndTime(lastFeedDate, LastFeedTimePicker.Time);
+        profile.LastSleep = CombineDateAndTime(lastSleepDate, LastSleepTimePicker.Time);
 
-        return new BabyModel
-        {
-            Name = NameEntry.Text.Trim(),
-            DateOfBirth = CombineDateAndTime(dateOfBirth, TimeSpan.Zero),
-            WeightInLbs = weightInLbs,
-            HeightInFt = heightInFt,
-            LastFeed = lastFeed,
-            LastSleep = lastSleep
-        };
+        return profile;
     }
 
     private static DateTime CombineDateAndTime(DateTime date, TimeSpan? time)

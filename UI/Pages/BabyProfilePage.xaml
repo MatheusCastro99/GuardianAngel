@@ -100,7 +100,7 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <VerticalStackLayout Spacing="6">
                             <Label Text="{Binding Name}" Style="{StaticResource PageTitle}" />
-                            <Label Text="{Binding AgeText}" Style="{StaticResource BodyText}" />
+                            <Label Text="{Binding ProfileHeaderText}" Style="{StaticResource BodyText}" />
                         </VerticalStackLayout>
 
                         <Button Grid.Column="1"
@@ -112,7 +112,8 @@
                     </Grid>
                 </Border>
 
-                <Border BackgroundColor="{DynamicResource GuardianAngelSurface}" StrokeThickness="0" Padding="18">
+                <!--Nothing to show in Growth or Feeding & sleep until the baby is born-->
+                <Border IsVisible="{Binding IsBorn}" BackgroundColor="{DynamicResource GuardianAngelSurface}" StrokeThickness="0" Padding="18">
                     <VerticalStackLayout Spacing="16">
                         <Label Text="Growth" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="Level2" />
 
@@ -122,7 +123,7 @@
                             <Border Grid.Column="0" Padding="16" BackgroundColor="{DynamicResource GuardianAngelSurfaceAlt}" StrokeThickness="0" StrokeShape="RoundRectangle 22">
                                 <VerticalStackLayout Spacing="4">
                                     <Label Text="Weight" Style="{StaticResource CaptionText}" />
-                                    <Label Text="{Binding WeightInLbs, StringFormat='{}{0:0.##} lbs'}" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="None" />
+                                    <Label Text="{Binding WeightText}" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="None" />
                                     <Label x:Name="WeightUpdatedLabel" Style="{StaticResource CaptionText}" IsVisible="False" />
                                 </VerticalStackLayout>
                             </Border>
@@ -130,7 +131,7 @@
                             <Border Grid.Column="1" Padding="16" BackgroundColor="{DynamicResource GuardianAngelSurfaceAlt}" StrokeThickness="0" StrokeShape="RoundRectangle 22">
                                 <VerticalStackLayout Spacing="4">
                                     <Label Text="Height" Style="{StaticResource CaptionText}" />
-                                    <Label Text="{Binding HeightInFt, StringFormat='{}{0:0.##} ft'}" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="None" />
+                                    <Label Text="{Binding HeightText}" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="None" />
                                     <Label x:Name="HeightUpdatedLabel" Style="{StaticResource CaptionText}" IsVisible="False" />
                                 </VerticalStackLayout>
                             </Border>
@@ -138,7 +139,7 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <Border BackgroundColor="{DynamicResource GuardianAngelSurface}" StrokeThickness="0" Padding="18">
+                <Border IsVisible="{Binding IsBorn}" BackgroundColor="{DynamicResource GuardianAngelSurface}" StrokeThickness="0" Padding="18">
                     <VerticalStackLayout Spacing="16">
                         <Label Text="Feeding &amp; sleep" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="Level2" />
 

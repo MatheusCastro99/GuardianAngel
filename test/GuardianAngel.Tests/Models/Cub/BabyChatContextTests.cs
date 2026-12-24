@@ -79,13 +79,38 @@ namespace GuardianAngel.Tests.Models.Cub
         [Fact]
         public void From_ExpectedBaby_SharesTheDueDateCountdownAsTheAge()
         {
-            var baby = new BabyModel { Name = "Bean", DateOfBirth = DateTime.Today.AddDays(10) };
+            var baby = new BabyModel { Name = "Bean", DateOfBirth = DateTime.Today.AddDays(10), IsExpected = true };
 
             BabyChatContext context = BabyChatContext.From(baby, [], Catalog);
 
-            Assert.Equal("Baby due in 10 days", context.Age);
+            Assert.Equal("Baby due in 10 days (not born yet)", context.Age);
             Assert.Equal("not recorded", context.Height);
             Assert.Equal("not recorded", context.Weight);
+        }
+
+        [Fact]
+        public void From_ExpectedBabyPastTheDueDate_SaysItIsNotBornYet()
+        {
+            var baby = new BabyModel { Name = "Bean", DateOfBirth = DateTime.Today.AddDays(-3), IsExpected = true };
+
+            BabyChatContext context = BabyChatContext.From(baby, [], Catalog);
+
+            Assert.Equal("Due date was 3 days ago (not born yet)", context.Age);
+        }
+
+        [Theory]
+        [InlineData(BabySex.Unknown, "not known")]
+        [InlineData(BabySex.Girl, "girl")]
+        [InlineData(BabySex.Boy, "boy")]
+        public void From_PickedBaby_SharesTheSex(BabySex sex, string expected)
+        {
+            BabyModel baby = Baby();
+            baby.Sex = sex;
+
+            BabyChatContext context = BabyChatContext.From(baby, [], Catalog);
+
+            Assert.Equal(expected, context.Sex);
+            Assert.Contains($"- Sex: {expected}{Environment.NewLine}- Age:", CubGuidelines.BuildSystemPrompt(context, CubPersonality.Default));
         }
 
         [Fact]
@@ -166,7 +191,7 @@ namespace GuardianAngel.Tests.Models.Cub
             Assert.DoesNotContain("feed", babyBlock, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("sleep", babyBlock, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("birth", babyBlock, StringComparison.OrdinalIgnoreCase);
-            Assert.Equal(["Name", "Age", "Height", "Weight", "Vaccines"], typeof(BabyChatContext).GetProperties().Select(property => property.Name));
+            Assert.Equal(["Name", "Sex", "Age", "Height", "Weight", "Vaccines"], typeof(BabyChatContext).GetProperties().Select(property => property.Name));
         }
     }
 }

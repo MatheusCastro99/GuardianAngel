@@ -56,6 +56,10 @@ namespace GuardianAngel
             WinUI.WinUIDatePicker.Register();
 #endif
 
+#if ANDROID
+            Platforms.Android.RadioButtonAccessibility.Register();
+#endif
+
 #if DEBUG
             builder.Logging.AddDebug();
 #endif

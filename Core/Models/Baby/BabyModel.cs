@@ -4,7 +4,9 @@ namespace GuardianAngel.Core.Models.Baby
     {
         public Guid Id { get; init; } = Guid.NewGuid();
         public string Name { get; set; } = string.Empty;
-        public DateTime DateOfBirth { get; set; }
+        public DateTime DateOfBirth { get; set; } //The due date while the baby is expected
+        public BabySex Sex { get; set; }
+        public bool IsExpected { get; set; } //Set and cleared by the parent; a due date going by never does
         public double WeightInLbs { get; set; }
         public double HeightInFt { get; set; }
 
@@ -12,11 +14,14 @@ namespace GuardianAngel.Core.Models.Baby
         //and for values saved before the dates existed.
         public DateTime? WeightUpdatedOn { get; set; }
         public DateTime? HeightUpdatedOn { get; set; }
-        public DateTime LastFeed { get; set; }
-        public DateTime LastSleep { get; set; }
+        public DateTime? LastFeed { get; set; } //Empty, like LastSleep, while the baby is expected
+        public DateTime? LastSleep { get; set; }
+
+        //A future date on a profile not flagged as expected (stored before the flag existed) reads as expected too
+        public bool IsBorn => !IsExpected && DateOfBirth.Date <= DateTime.Today;
 
         //Computed for display only, never stored, so the age can't go stale as the baby grows.
-        //A future DateOfBirth is an expected baby, shown as a countdown to the due date.
+        //An expected baby counts down to the due date, and after it says how long ago that was.
         public string AgeText
         {
             get
@@ -24,14 +29,30 @@ namespace GuardianAngel.Core.Models.Baby
                 DateTime dateOfBirth = DateOfBirth.Date;
                 DateTime today = DateTime.Today;
 
+                if (IsBorn)
+                    return dateOfBirth == today ? "Born today" : $"{FormatSpan(dateOfBirth, today)} old";
+
                 if (dateOfBirth == today)
-                    return "Born today";
+                    return "Baby due today";
 
                 return dateOfBirth > today
                     ? $"Baby due in {FormatSpan(today, dateOfBirth)}"
-                    : $"{FormatSpan(dateOfBirth, today)} old";
+                    : $"Due date was {FormatSpan(dateOfBirth, today)} ago";
             }
         }
+
+        //The rest of the display text is computed for the same reason. A 0 means not measured, so it is never shown as a value
+        public string WeightText => WeightInLbs == 0 ? "Not recorded" : $"{WeightInLbs:0.##} lbs";
+        public string HeightText => HeightInFt == 0 ? "Not recorded" : $"{HeightInFt:0.##} ft";
+        public bool HasWeightToShow => IsBorn && WeightInLbs != 0;
+
+        //The line under the name on the profile
+        public string ProfileHeaderText => Sex switch
+        {
+            BabySex.Girl => $"Girl · {AgeText}",
+            BabySex.Boy => $"Boy · {AgeText}",
+            _ => AgeText
+        };
 
         //Days under 1 month, months under 2 years, then years and months
         private static string FormatSpan(DateTime from, DateTime to)

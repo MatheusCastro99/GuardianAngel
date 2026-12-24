@@ -217,6 +217,8 @@ The greeting is the card's headline and follows the hour: "Good morning" (05:00�
 
 The greeting wraps instead of truncating, so it is never cut off on a phone. The three stat tiles read Week, Tasks and Babies over one short line: "Nothing planned" or "{n} planned", "None yet" or "{n} done", "None yet", "1 baby" or "{n} babies". The tiles sit side by side; when a title would not fit its column (a narrow phone or large text) they become three full-width rows, emoji on the left. Android is locked to portrait: the lock is set on the app's only Android activity, so it covers the whole app on every Android device, and a landscape phone would leave too little height for the lists and forms (#176). One exception: Android 16 ignores the lock on large screens (sw600dp and up) for apps that target API 36.
 
+A baby card shows the name, the age (for an expected baby, the time to or since the due date), a weight pill, height, last feed and last sleep, and "View profile". For an expected baby the pill, height, feed and sleep are hidden. For a born baby with no weight the pill is hidden, and a missing height reads "Not recorded", never "0 ft". Sex is not shown on Home.
+
 Each baby card can carry one gentle vaccine tag under the age: "Due today: {vaccine}" or "Due soon: {vaccine}". Due today wins over due soon. For several vaccines the tag reads "{label}: N vaccines · check baby profile". Overdue never shows on the dashboard (it stays a gentle reminder on the profile). The tag is spelled out in words, never color alone, and uses the soft blue DueTag style with no alarm styling.
 
 ---
@@ -275,6 +277,8 @@ Should answer:
 
 The profile is read-only. Editing routes to AddBabyPage (ADR-004), vaccine records route to AddVaccineRecordPage (row tap or the pencil icon), and the profile is a pushed page with a back arrow (ADR-016). A pushed page (the profile and Chat) hides the Shell tab bar so nothing sits above the keyboard or the content; Windows keeps its top tab row, which also holds the palette switch (#197).
 
+The header reads the age under the name, with the sex before it when known ("Girl · 3 months old"). For an expected baby the Growth and Feeding & sleep cards are hidden; Vaccines stays for every baby. A weight or height that was never entered reads "Not recorded".
+
 Under each Growth value that has a date, a CaptionText line reads "Updated {date}" (the year shows only when it isn't this year). A value with no date shows nothing. The wording is neutral, with no staleness styling.
 
 Each vaccine row starts collapsed: the name, the pencil, a chevron and the status pill, plus the status line (next dose, due today, overdue, or the due soon date and pill) when there is one. The chevron is a 48x48 icon button after the pencil in the palette's mid-tone; it shows or hides the vaccine's description and turns to point up while the description is open, and its screen-reader label reads "Show about {name}" or "Hide about {name}". The open state is view-only and not remembered: every row is collapsed again each time the page appears. The row tap and the pencil still open the record, and the chevron does not.
@@ -303,7 +307,7 @@ When Cub can't answer, one neutral line takes the thinking line's place: "Cub co
 
 Settings live behind the gear in a small popup. A saved key is never shown again: only a "Key safely stored" line remains. A mistyped key gets a calm inline hint, not an alert. Replace and Remove ask first. Under the key, "Conversation style" (Supportive, Neutral, Direct) and "Reply length" (Short, Balanced, Detailed) are radio buttons, saved the moment one is picked; they wrap on a narrow phone. The circles are drawn in the palette (a PrimaryDark dot and ring when picked, a GuardianAngelMuted ring when not), so the dot, not only the color, shows the choice.
 
-Every key save, a replace included, first shows a neutral confirm, "Before Cub can chat", that lists what goes to Anthropic: the messages in the chat and, if a baby is picked, their name, age, height, weight and vaccines. It also says feeds and sleeps are never sent, that Anthropic bills the key for each message (Cub's reply and a quick check of it), and that the chat isn't kept. "Save key" stores the key; "Not now" stores nothing and leaves the popup as it was. Like the failure line, it is in the app's voice, not Cub's (ADR-013).
+Every key save, a replace included, first shows a neutral confirm, "Before Cub can chat", that lists what goes to Anthropic: the messages in the chat and, if a baby is picked, their name, sex, age, height, weight and vaccines. It also says feeds and sleeps are never sent, that Anthropic bills the key for each message (Cub's reply and a quick check of it), and that the chat isn't kept. "Save key" stores the key; "Not now" stores nothing and leaves the popup as it was. Like the failure line, it is in the app's voice, not Cub's (ADR-013).
 
 ---
 
@@ -323,6 +327,8 @@ Each modal opens with a compact header: the title (`PageTitle`) and one encourag
 Add task pins Cancel and Save under the scrolling form, so they are in view when it opens and above the keyboard (the page resizes for the keyboard on Android). A date field fills its whole border, so a tap on the field (outside its thin padding) opens the date dialog. Name and task text start with a capital letter on the keyboard.
 
 A date field always holds a date: on Windows, clicking the selected day again keeps it (`WinUIDatePicker`). A form saved with a date missing, or an appointment with a time missing, shows an alert and keeps what was entered.
+
+The baby form asks, in this order, for the name, "Not born yet", the date, sex ("Girl", "Boy" or "Not known yet", the default, never required), weight and height, last feed and last sleep. With "Not born yet" ticked the date is labelled "Due date" (the screen reader's hint follows), and weight, height, last feed and last sleep are hidden and saved empty; the date and what was typed are kept while the box changes. A baby stays expected, past the due date too, until the parent unticks it. A born baby can't be saved with a date still ahead: "That date is still ahead" asks for the birth day or the tick. Weight and height may stay empty, with "No measurements yet? You can add them later." under them; last feed and last sleep keep their prefilled times.
 
 Favor:
 
@@ -481,6 +487,7 @@ What the app does today:
 
 - Text scales to 200% at 360 dp without clipping, truncating or breaking a word mid-word. Rows wrap, and a layout moves a part aside when a word would not fit: Home tiles become rows, the Add profile button and the Cub card buttons take their own row, a vaccine pill drops under its name, a task card moves what sits beside the title (the done box on a phone) to a row under the text, and two-cell form rows stack. The chat page scrolls when the card, the message box and the disclaimer together are taller than the screen.
 - Every control has a spoken name. Buttons, switches and check boxes use Description; Entry, Editor and pickers use Placeholder or Hint, never Description, which stops TalkBack actions on Android. A visible label that repeats its control's name is hidden from the screen reader so it is not read twice.
+- Radio buttons say their role and whether they are picked. On Android the app's own template loses both, so `Platforms/Android/RadioButtonAccessibility` puts them back; Windows keeps the native control.
 - Page titles are headings (Level1) and section titles Level2; a label that only borrows the look sets HeadingLevel to None.
 - Cub, the tile emoji and the palette symbols are decorative and out of the accessibility tree.
 - Every toast is announced to the screen reader through ToastService.

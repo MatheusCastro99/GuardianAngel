@@ -27,41 +27,68 @@
                         </Entry.Keyboard>
                     </Entry>
 
-                    <!--Two-cell rows stack when a cell is too wide for its half (large text): OnPairSizeChanged-->
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12" SizeChanged="OnPairSizeChanged">
-                        <Entry x:Name="WeightEntry" Grid.Column="0" Placeholder="Weight in lbs" Keyboard="Numeric" TextColor="{DynamicResource GuardianAngelText}"/>
-                        <Entry x:Name="HeightEntry" Grid.Column="1" Placeholder="Height in ft" Keyboard="Numeric" TextColor="{DynamicResource GuardianAngelText}"/>
+                    <!--The label column wraps, so it never runs past the card at large text-->
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <CheckBox x:Name="NotBornCheckBox" VerticalOptions="Center" CheckedChanged="OnNotBornCheckedChanged" SemanticProperties.Description="Not born yet" />
+                        <Label Grid.Column="1" Text="Not born yet" Style="{StaticResource BodyText}" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnNotBornLabelTapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
                     </Grid>
 
+                    <!--The label and the hint turn into "Due date" while "Not born yet" is ticked: OnNotBornCheckedChanged-->
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="Date of birth" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="None" />
+                        <Label x:Name="DateOfBirthLabel" Text="Date of birth" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="None" />
                         <Border BackgroundColor="{DynamicResource GuardianAngelSurfaceAlt}" Stroke="{DynamicResource GuardianAngelBorder}" StrokeShape="RoundRectangle 12" Padding="10,8">
                             <DatePicker x:Name="DateOfBirthPicker" SemanticProperties.Hint="Date of birth" MinimumHeightRequest="48" TextColor="{DynamicResource GuardianAngelText}"/>
                         </Border>
                     </VerticalStackLayout>
 
+                    <!--The options wrap, so a narrow phone or large text stacks them instead of clipping them-->
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="Last feed" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="None" />
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12" SizeChanged="OnPairSizeChanged">
-                            <Border Grid.Column="0" BackgroundColor="{DynamicResource GuardianAngelSurfaceAlt}" Stroke="{DynamicResource GuardianAngelBorder}" StrokeShape="RoundRectangle 12" Padding="10,8">
-                                <DatePicker x:Name="LastFeedDatePicker" SemanticProperties.Hint="Last feed date" MinimumHeightRequest="48" TextColor="{DynamicResource GuardianAngelText}"/>
-                            </Border>
-                            <Border Grid.Column="1" BackgroundColor="{DynamicResource GuardianAngelSurfaceAlt}" Stroke="{DynamicResource GuardianAngelBorder}" StrokeShape="RoundRectangle 12" Padding="10,8">
-                                <TimePicker x:Name="LastFeedTimePicker" SemanticProperties.Hint="Last feed time" MinimumHeightRequest="48" HorizontalOptions="Center" TextColor="{DynamicResource GuardianAngelText}"/>
-                            </Border>
-                        </Grid>
+                        <Label Text="Sex" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="None" />
+                        <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Center" RadioButtonGroup.GroupName="BabySex">
+                            <RadioButton x:Name="GirlOption" Content="Girl" Margin="0,0,12,0" />
+                            <RadioButton x:Name="BoyOption" Content="Boy" Margin="0,0,12,0" />
+                            <RadioButton x:Name="UnknownSexOption" Content="Not known yet" />
+                        </FlexLayout>
                     </VerticalStackLayout>
 
-                    <VerticalStackLayout Spacing="10">
-                        <Label Text="Last sleep" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="None" />
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12" SizeChanged="OnPairSizeChanged">
-                            <Border Grid.Column="0" BackgroundColor="{DynamicResource GuardianAngelSurfaceAlt}" Stroke="{DynamicResource GuardianAngelBorder}" StrokeShape="RoundRectangle 12" Padding="10,8">
-                                <DatePicker x:Name="LastSleepDatePicker" SemanticProperties.Hint="Last sleep date" MinimumHeightRequest="48" TextColor="{DynamicResource GuardianAngelText}"/>
-                            </Border>
-                            <Border Grid.Column="1" BackgroundColor="{DynamicResource GuardianAngelSurfaceAlt}" Stroke="{DynamicResource GuardianAngelBorder}" StrokeShape="RoundRectangle 12" Padding="10,8">
-                                <TimePicker x:Name="LastSleepTimePicker" SemanticProperties.Hint="Last sleep time" MinimumHeightRequest="48" HorizontalOptions="Center" TextColor="{DynamicResource GuardianAngelText}"/>
-                            </Border>
-                        </Grid>
+                    <!--Nothing to measure or log before the birth, so all of it hides together and nothing above it moves-->
+                    <VerticalStackLayout x:Name="BornDetails" Spacing="18">
+                        <VerticalStackLayout Spacing="6">
+                            <!--Two-cell rows stack when a cell is too wide for its half (large text): OnPairSizeChanged-->
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" SizeChanged="OnPairSizeChanged">
+                                <Entry x:Name="WeightEntry" Grid.Column="0" Placeholder="Weight in lbs" Keyboard="Numeric" TextColor="{DynamicResource GuardianAngelText}"/>
+                                <Entry x:Name="HeightEntry" Grid.Column="1" Placeholder="Height in ft" Keyboard="Numeric" TextColor="{DynamicResource GuardianAngelText}"/>
+                            </Grid>
+                            <Label Text="No measurements yet? You can add them later." Style="{StaticResource CaptionText}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="Last feed" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="None" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" SizeChanged="OnPairSizeChanged">
+                                <Border Grid.Column="0" BackgroundColor="{DynamicResource GuardianAngelSurfaceAlt}" Stroke="{DynamicResource GuardianAngelBorder}" StrokeShape="RoundRectangle 12" Padding="10,8">
+                                    <DatePicker x:Name="LastFeedDatePicker" SemanticProperties.Hint="Last feed date" MinimumHeightRequest="48" TextColor="{DynamicResource GuardianAngelText}"/>
+                                </Border>
+                                <Border Grid.Column="1" BackgroundColor="{DynamicResource GuardianAngelSurfaceAlt}" Stroke="{DynamicResource GuardianAngelBorder}" StrokeShape="RoundRectangle 12" Padding="10,8">
+                                    <TimePicker x:Name="LastFeedTimePicker" SemanticProperties.Hint="Last feed time" MinimumHeightRequest="48" HorizontalOptions="Center" TextColor="{DynamicResource GuardianAngelText}"/>
+                                </Border>
+                            </Grid>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="Last sleep" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="None" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" SizeChanged="OnPairSizeChanged">
+                                <Border Grid.Column="0" BackgroundColor="{DynamicResource GuardianAngelSurfaceAlt}" Stroke="{DynamicResource GuardianAngelBorder}" StrokeShape="RoundRectangle 12" Padding="10,8">
+                                    <DatePicker x:Name="LastSleepDatePicker" SemanticProperties.Hint="Last sleep date" MinimumHeightRequest="48" TextColor="{DynamicResource GuardianAngelText}"/>
+                                </Border>
+                                <Border Grid.Column="1" BackgroundColor="{DynamicResource GuardianAngelSurfaceAlt}" Stroke="{DynamicResource GuardianAngelBorder}" StrokeShape="RoundRectangle 12" Padding="10,8">
+                                    <TimePicker x:Name="LastSleepTimePicker" SemanticProperties.Hint="Last sleep time" MinimumHeightRequest="48" HorizontalOptions="Center" TextColor="{DynamicResource GuardianAngelText}"/>
+                                </Border>
+                            </Grid>
+                        </VerticalStackLayout>
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>

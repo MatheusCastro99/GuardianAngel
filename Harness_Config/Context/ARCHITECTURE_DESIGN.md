@@ -42,6 +42,7 @@ Core/Models/
 
 - Baby/
   - BabyModel.cs
+  - BabySex.cs
 - TaskList/
   - TaskModel.cs
   - AppointmentModel.cs
@@ -164,6 +165,10 @@ tools/cub/ (run by hand, not part of the build)
 - generate_cub.py
 - preview.html
 
+Platforms/Android/
+
+- RadioButtonAccessibility.cs
+
 Platforms/Windows/
 
 - ShellTabBarFooter.cs
@@ -186,6 +191,7 @@ test/GuardianAngel.Tests/ (a separate plain `net10.0` xUnit project; it links th
   - Cub/: CubGuidelinesTests.cs, CubReplyChecksTests.cs, CubReplyServiceTests.cs
   - CollidingDataTests.cs, MigrationTests.cs (cross-feature, stay at the root)
 - Models/ (model logic; feature subfolders mirror `Core/Models`):
+  - Baby/: BabyModelTests.cs
   - TaskList/: TaskModelTests.cs
   - Vaccine/: VaccinationRecordFlagTests.cs
   - Cub/: BabyChatContextTests.cs, CubPersonalityTests.cs
@@ -211,6 +217,8 @@ A change to the EF model (the `TrackerContext` configuration, or a mapped proper
 2. `dotnet ef migrations add <Name> --project tools/GuardianAngel.DesignTime --startup-project tools/GuardianAngel.DesignTime --output-dir ../../Core/Persistence/Migrations --namespace GuardianAngel.Core.Persistence.Migrations`. Both project options are needed: the tool otherwise takes the app project, which it can't run against.
 3. EF writes the migration files into `Core/Persistence/Migrations`, but it writes the updated `TrackerContextModelSnapshot.cs` under `tools/GuardianAngel.DesignTime/GuardianAngel/Core/Persistence/Migrations` (it only looks for the snapshot inside the project's own folder). Move that file over `Core/Persistence/Migrations/TrackerContextModelSnapshot.cs` and delete the stray `tools/GuardianAngel.DesignTime/GuardianAngel` folder. Left there, the stray file is compiled into the design-time project next to the real one and the build fails on duplicate types.
 4. `node .claude/scripts/check.cjs fast`. `MigrationTests` fail when the snapshot and the model disagree, and when rows written at `InitialCreate` don't survive the upgrade.
+
+A migration that changes a column rebuilds the SQLite table, which is not atomic (ADR-002): generate it apart from added columns, and if it rebuilds a table other than `BabyProfiles`, drop that table's `ef_temp_` copy in `EfTrackerDbService.CreateDatabaseAsync` too.
 
 Never edit or delete a migration that is merged: add a new one. `dotnet ef migrations list` (same two project options) shows what the snapshot knows.
 

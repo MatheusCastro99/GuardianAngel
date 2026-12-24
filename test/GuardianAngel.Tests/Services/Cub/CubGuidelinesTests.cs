@@ -120,6 +120,7 @@ namespace GuardianAngel.Tests.Services.Cub
             Assert.Contains("\"General advice\"", prompt);
             Assert.Contains("\"your baby\" or \"the little one\"", prompt);
             Assert.DoesNotContain("The parent picked", prompt);
+            Assert.DoesNotContain("- Sex:", prompt);
             Assert.DoesNotContain("- Age:", prompt);
             Assert.DoesNotContain("Vaccines recorded", prompt);
         }
@@ -134,6 +135,7 @@ namespace GuardianAngel.Tests.Services.Cub
             string prompt = CubGuidelines.BuildSystemPrompt(BabyChatContext.From(baby, [record], Catalog), CubPersonality.Default);
 
             Assert.Contains("The parent picked their baby Lia for this chat. You may call the baby by name.", prompt);
+            Assert.Contains("- Sex: not known", prompt);
             Assert.Contains("- Age: 4 months old", prompt);
             Assert.Contains("- Height: 2.1 ft (date unknown)", prompt);
             Assert.Contains("- Weight: 13 lbs (date unknown)", prompt);

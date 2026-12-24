@@ -15,7 +15,7 @@ namespace GuardianAngel.Core.Persistence.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
             modelBuilder.Entity("GuardianAngel.Core.Models.Baby.BabyModel", b =>
                 {
@@ -31,15 +31,21 @@ namespace GuardianAngel.Core.Persistence.Migrations
                     b.Property<DateTime?>("HeightUpdatedOn")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("LastFeed")
+                    b.Property<bool>("IsExpected")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("LastFeed")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("LastSleep")
+                    b.Property<DateTime?>("LastSleep")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("Sex")
+                        .HasColumnType("INTEGER");
 
                     b.Property<double>("WeightInLbs")
                         .HasColumnType("REAL");

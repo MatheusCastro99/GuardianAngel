@@ -239,8 +239,15 @@ namespace GuardianAngel.Core.Persistence
             //The SQLite migration lock is a table row that EF Core polls for with no timeout, so a row left by a killed process would
             //block this launch and every later one. The table is dropped, and MigrateAsync recreates it. A database that doesn't exist
             //yet has no lock to clear, and MigrateAsync has to be the one that creates the file.
+            //A table rebuild commits in steps too: EF Core copies the rows into ef_temp_<table>, then replaces the original with it.
+            //A process killed between those commits leaves the copy behind, and the rebuild then fails on every launch because the
+            //table already exists. The original is still in place at that point, so the copy is dropped and the rebuild starts over.
+            //A migration that rebuilds another table needs its own line here.
             if (await db.Database.CanConnectAsync())
+            {
                 await db.Database.ExecuteSqlRawAsync("DROP TABLE IF EXISTS \"__EFMigrationsLock\"");
+                await db.Database.ExecuteSqlRawAsync("DROP TABLE IF EXISTS \"ef_temp_BabyProfiles\"");
+            }
 
             //Creates the database and applies every migration not yet applied. Never call this inside an explicit transaction.
             await db.Database.MigrateAsync();

@@ -86,6 +86,7 @@ namespace GuardianAngel.Core.Services.Cub
             }
 
             prompt.AppendLine($"The parent picked their baby {babyContext.Name} for this chat. You may call the baby by name. What the app knows about {babyContext.Name}:");
+            prompt.AppendLine($"- Sex: {babyContext.Sex}");
             prompt.AppendLine($"- Age: {babyContext.Age}");
             prompt.AppendLine($"- Height: {babyContext.Height}");
             prompt.AppendLine($"- Weight: {babyContext.Weight}");

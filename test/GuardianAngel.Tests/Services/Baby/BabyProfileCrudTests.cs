@@ -64,6 +64,125 @@ namespace GuardianAngel.Tests.Services.Baby
             Assert.Equal(13, stored.WeightInLbs);
         }
 
+        [Theory]
+        [InlineData(BabySex.Unknown)]
+        [InlineData(BabySex.Girl)]
+        [InlineData(BabySex.Boy)]
+        public async Task AddAsync_Sex_IsStored(BabySex sex)
+        {
+            BabyModel baby = TestData.Baby();
+            baby.Sex = sex;
+
+            using (TestServices services = await StartServicesAsync())
+            {
+                await services.BabyProfiles.AddAsync(baby);
+            }
+
+            using TestServices restarted = await StartServicesAsync();
+            Assert.Equal(sex, Assert.Single(restarted.BabyProfiles.BabyProfiles).Sex);
+        }
+
+        [Fact]
+        public async Task AddAsync_ExpectedBaby_StoresNoMeasurementsFeedOrSleep()
+        {
+            var baby = new BabyModel
+            {
+                Name = "Bean",
+                DateOfBirth = DateTime.Today.AddDays(30),
+                IsExpected = true,
+                WeightInLbs = 7,
+                HeightInFt = 1.6,
+                LastFeed = DateTime.Today,
+                LastSleep = DateTime.Today
+            };
+
+            using (TestServices services = await StartServicesAsync())
+            {
+                await services.BabyProfiles.AddAsync(baby);
+            }
+
+            using TestServices restarted = await StartServicesAsync();
+            BabyModel stored = Assert.Single(restarted.BabyProfiles.BabyProfiles);
+
+            Assert.True(stored.IsExpected);
+            AssertNoDetails(stored);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_BornToExpected_ClearsMeasurementsFeedAndSleep()
+        {
+            BabyModel original = TestData.Baby();
+            original.WeightInLbs = 12;
+            original.HeightInFt = 2;
+            original.LastFeed = DateTime.Today;
+            original.LastSleep = DateTime.Today;
+
+            using (TestServices services = await StartServicesAsync())
+            {
+                await services.BabyProfiles.AddAsync(original);
+
+                await services.BabyProfiles.UpdateAsync(new BabyModel
+                {
+                    Id = original.Id,
+                    Name = original.Name,
+                    DateOfBirth = DateTime.Today.AddDays(30),
+                    IsExpected = true,
+                    WeightInLbs = 12,
+                    HeightInFt = 2,
+                    LastFeed = DateTime.Today,
+                    LastSleep = DateTime.Today
+                });
+            }
+
+            using TestServices restarted = await StartServicesAsync();
+            AssertNoDetails(Assert.Single(restarted.BabyProfiles.BabyProfiles));
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ExpectedToBorn_KeepsWhatWasEntered()
+        {
+            var expected = new BabyModel { Name = "Bean", DateOfBirth = DateTime.Today.AddDays(-3), IsExpected = true };
+            DateTime lastFeed = DateTime.Today.AddHours(8);
+            DateTime lastSleep = DateTime.Today.AddHours(6);
+
+            using (TestServices services = await StartServicesAsync())
+            {
+                await services.BabyProfiles.AddAsync(expected);
+
+                await services.BabyProfiles.UpdateAsync(new BabyModel
+                {
+                    Id = expected.Id,
+                    Name = "Bean",
+                    DateOfBirth = DateTime.Today,
+                    Sex = BabySex.Girl,
+                    WeightInLbs = 7.5,
+                    LastFeed = lastFeed,
+                    LastSleep = lastSleep
+                });
+            }
+
+            using TestServices restarted = await StartServicesAsync();
+            BabyModel stored = Assert.Single(restarted.BabyProfiles.BabyProfiles);
+
+            Assert.True(stored.IsBorn);
+            Assert.Equal(BabySex.Girl, stored.Sex);
+            Assert.Equal(7.5, stored.WeightInLbs);
+            Assert.Equal(DateTime.Today, stored.WeightUpdatedOn);
+            Assert.Null(stored.HeightUpdatedOn);
+            Assert.Equal(lastFeed, stored.LastFeed);
+            Assert.Equal(lastSleep, stored.LastSleep);
+        }
+
+        private static void AssertNoDetails(BabyModel baby)
+        {
+            Assert.Equal(0, baby.WeightInLbs);
+            Assert.Equal(0, baby.HeightInFt);
+            Assert.Null(baby.WeightUpdatedOn);
+            Assert.Null(baby.HeightUpdatedOn);
+            Assert.Null(baby.LastFeed);
+            Assert.Null(baby.LastSleep);
+        }
+
         [Fact]
         public async Task UpdateAsync_UnknownId_ChangesNothing()
         {
