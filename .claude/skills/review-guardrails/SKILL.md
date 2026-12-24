@@ -67,6 +67,9 @@ For each check, confirm it with evidence from the code (`file:line`), not from m
 - Neither the app project nor the test project references `Microsoft.EntityFrameworkCore.Design`, and the app project doesn't compile `tools/**`.
 - A Core file left out of the test project because it needs a MAUI API is left out of `tools/GuardianAngel.DesignTime` too (the same list, ADR-018). Flag a diff that changes one list and not the other.
 
+### Cub's baby context (ADR-019)
+- `BabyChatContext`, `ConsentMessage` and ADR-019 list the same shared fields; flag a change to one without the others.
+
 ### User Feedback (ADR-013)
 - Reinforcing and positive feedback (Saves, completions, updates, deletions) will be done through Toast notifications with Cub interactions.
 - Negative feedback (Database errors, failures) will be communicated through Alerts, requiring user acknowledgment before proceeding. Cub interactions will not be used for negative feedback.
