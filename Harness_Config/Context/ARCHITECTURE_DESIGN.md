@@ -165,6 +165,10 @@ tools/cub/ (run by hand, not part of the build)
 - generate_cub.py
 - preview.html
 
+Platforms/Android/
+
+- RadioButtonAccessibility.cs
+
 Platforms/Windows/
 
 - ShellTabBarFooter.cs
