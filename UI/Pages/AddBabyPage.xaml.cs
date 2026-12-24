@@ -1,8 +1,8 @@
 using GuardianAngel.Core.Exceptions;
 using GuardianAngel.Core.Interfaces.Baby;
 using GuardianAngel.Core.Models.Baby;
+using GuardianAngel.Core.Services.Baby;
 using GuardianAngel.UI.Services;
-using System.Globalization;
 
 namespace GuardianAngel.UI.Pages;
 
@@ -35,8 +35,8 @@ public partial class AddBabyPage : ContentPage
 
         NameEntry.Text = babyProfileOnEdit.Name;
         DateOfBirthPicker.Date = babyProfileOnEdit.DateOfBirth.Date;
-        WeightEntry.Text = babyProfileOnEdit.WeightInLbs.ToString("0.##", CultureInfo.InvariantCulture);
-        HeightEntry.Text = babyProfileOnEdit.HeightInFt.ToString("0.##", CultureInfo.InvariantCulture);
+        WeightEntry.Text = MeasurementInput.Format(babyProfileOnEdit.WeightInLbs);
+        HeightEntry.Text = MeasurementInput.Format(babyProfileOnEdit.HeightInFt);
         LastFeedDatePicker.Date = babyProfileOnEdit.LastFeed.Date;
         LastFeedTimePicker.Time = babyProfileOnEdit.LastFeed.TimeOfDay;
         LastSleepDatePicker.Date = babyProfileOnEdit.LastSleep.Date;
@@ -129,13 +129,13 @@ public partial class AddBabyPage : ContentPage
             return null;
         }
 
-        if (!TryParsePositiveDouble(WeightEntry.Text, out var weightInLbs) || weightInLbs > MaxWeightInLbs)
+        if (!MeasurementInput.TryParse(WeightEntry.Text, out var weightInLbs) || weightInLbs > MaxWeightInLbs)
         {
             await DisplayAlertAsync("Invalid Weight", $"Please enter a valid weight in pounds. (Max: {MaxWeightInLbs})", "OK");
             return null;
         }
 
-        if (!TryParsePositiveDouble(HeightEntry.Text, out var heightInFt) || heightInFt > MaxHeightInFt)
+        if (!MeasurementInput.TryParse(HeightEntry.Text, out var heightInFt) || heightInFt > MaxHeightInFt)
         {
             await DisplayAlertAsync("Invalid Height", $"Please enter a valid height in feet. (Max: {MaxHeightInFt})", "OK");
             return null;
@@ -153,16 +153,6 @@ public partial class AddBabyPage : ContentPage
             LastFeed = lastFeed,
             LastSleep = lastSleep
         };
-    }
-
-    private static bool TryParsePositiveDouble(string? value, out double parsedValue)
-    {
-        var styles = NumberStyles.Float | NumberStyles.AllowThousands;
-
-        var didParse = double.TryParse(value, styles, CultureInfo.CurrentCulture, out parsedValue)
-            || double.TryParse(value, styles, CultureInfo.InvariantCulture, out parsedValue);
-
-        return didParse && parsedValue >= 0;
     }
 
     private static DateTime CombineDateAndTime(DateTime? date, TimeSpan? time)

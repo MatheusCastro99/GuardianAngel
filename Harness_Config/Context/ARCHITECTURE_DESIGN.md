@@ -61,6 +61,7 @@ Core/Services/
 - Baby/
   - BabyProfileService.cs
   - BabyFilterService.cs
+  - MeasurementInput.cs
 - TaskList/
   - TaskListService.cs
 - Vaccine/
@@ -177,7 +178,7 @@ test/GuardianAngel.Tests/ (a separate plain `net10.0` xUnit project; it links th
 
 - Infrastructure/: TestDatabase.cs, TestServices.cs, DatabaseTest.cs, TestData.cs, TestHostTests.cs, FakeAnthropicHandler.cs, FakeApiKeyStore.cs, FakeCubChatClient.cs
 - Services/ (through the cache services; feature subfolders mirror `Core/Services`):
-  - Baby/: BabyProfileCrudTests.cs, BabyRemovalTests.cs, BabyMeasurementDateTests.cs, BabyFilterServiceTests.cs
+  - Baby/: BabyProfileCrudTests.cs, BabyRemovalTests.cs, BabyMeasurementDateTests.cs, BabyFilterServiceTests.cs, MeasurementInputTests.cs
   - TaskList/: TaskCrudTests.cs, TaskConversionTests.cs, TaskSortingTests.cs, TaskFilteringTests.cs
   - Vaccine/: VaccinationRecordCrudTests.cs
   - Cub/: CubGuidelinesTests.cs, CubReplyChecksTests.cs, CubReplyServiceTests.cs

@@ -84,7 +84,8 @@ GuardianAngel/
 │   ├── Services/
 │   │   ├── Baby/
 │   │   │   ├── BabyProfileService.cs - In-memory cache and single source of truth for baby profiles
-│   │   │   └── BabyFilterService.cs - Baby selection options shared by the checklist, calendar and task entry
+│   │   │   ├── BabyFilterService.cs - Baby selection options shared by the checklist, calendar and task entry
+│   │   │   └── MeasurementInput.cs - Formats and parses the weight and height typed on the profile form
 │   │   ├── TaskList/
 │   │   │   └── TaskListService.cs - In-memory cache and single source of truth for tasks and appointments
 │   │   ├── Vaccine/
