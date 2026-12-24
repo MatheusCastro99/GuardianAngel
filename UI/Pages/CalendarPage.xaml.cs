@@ -5,6 +5,7 @@ using GuardianAngel.UI.Services;
 using Syncfusion.Maui.DataSource.Extensions;
 using Syncfusion.Maui.Scheduler;
 using System.Collections.ObjectModel;
+using System.Globalization;
 
 
 namespace GuardianAngel.UI.Pages;
@@ -21,6 +22,9 @@ public partial class CalendarPage : ContentPage
     public CalendarPage(ITaskListService taskListService, IBabyProfileService babyProfileService, IBabyFilterService babyFilterService)
     {
         InitializeComponent();
+
+        //The scheduler starts its week on Sunday unless told otherwise. Home's week count follows the culture too
+        Calendar.FirstDayOfWeek = CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
 
         _taskListService = taskListService;
         _babyProfileService = babyProfileService;

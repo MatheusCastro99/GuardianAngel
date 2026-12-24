@@ -1,7 +1,7 @@
 # Product Requirements Document: GuardianAngel
 
 ## Purpose
-GuardianAngel is an offline-first parenting companion that helps parents and caregivers manage and track essential baby care activities and preparation tasks. The app organizes tasks by priority and completion status, schedules appointments on an integrated calendar, keeps a profile for each baby (tasks and appointments can be linked to one) with a built-in, read-only US CDC vaccine list, a disclaimer, per-baby vaccination records, and each vaccine's status, and offers a home dashboard with a countdown timer to the expected due date. A companion character and gentle toast feedback keep the experience warm and encouraging, and a boy / girl palette lets the family choose the app's look. An optional chat lets caregivers ask the companion, Cub, for tips and basic questions through Claude, on their own API key; it is the app's only off-device call. Data is stored locally on the device (SQLite).
+GuardianAngel is an offline-first parenting companion that helps parents and caregivers manage and track essential baby care activities and preparation tasks. The app organizes tasks by priority and completion status, schedules appointments on an integrated calendar, keeps a profile for each baby (tasks and appointments can be linked to one) with a built-in, read-only US CDC vaccine list, a disclaimer, per-baby vaccination records, and each vaccine's status, and offers a home dashboard with a time-of-day greeting and a summary of the week, tasks and babies. A companion character and gentle toast feedback keep the experience warm and encouraging, and a boy / girl palette lets the family choose the app's look. An optional chat lets caregivers ask the companion, Cub, for tips and basic questions through Claude, on their own API key; it is the app's only off-device call. Data is stored locally on the device (SQLite).
 
 ## Technical Specifications
 - **Language**: C#
@@ -127,7 +127,7 @@ GuardianAngel/
 │   └── ClaudeCubChatClient.cs - Cub's chat replies from Claude (Haiku 5.5) on the user's own key
 ├── UI/
 │   ├── Pages/
-│   │   ├── MainPage.xaml(.cs) - Due date countdown and home dashboard
+│   │   ├── MainPage.xaml(.cs) - Home dashboard: greeting, summary tiles, Cub and baby profiles
 │   │   ├── ChecklistPage.xaml(.cs) - Task list with filters and sorting
 │   │   ├── AddTaskPage.xaml(.cs) - Task and appointment creation / edit interface
 │   │   ├── AddBabyPage.xaml(.cs) - Baby profile creation / edit interface

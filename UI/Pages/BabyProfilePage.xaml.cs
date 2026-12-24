@@ -298,7 +298,7 @@ public partial class BabyProfilePage : ContentPage
 
         bool shouldDelete = await DisplayAlertAsync(
             "Delete profile?",
-            $"Remove {babyProfile.Name}'s profile? You can always add it back later.",
+            $"Remove {babyProfile.Name}'s profile? The vaccine records saved with it will be deleted too, and this can't be undone. Tasks and appointments stay on your lists.",
             "Delete",
             "Keep");
 
