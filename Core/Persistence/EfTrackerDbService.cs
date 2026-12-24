@@ -232,6 +232,16 @@ namespace GuardianAngel.Core.Persistence
             }
 #endif
 
+            //Nothing to apply: return before MigrateAsync, which takes EF Core's migration lock on every call
+            if (!(await db.Database.GetPendingMigrationsAsync()).Any())
+                return;
+
+            //The SQLite migration lock is a table row that EF Core polls for with no timeout, so a row left by a killed process would
+            //block this launch and every later one. The table is dropped, and MigrateAsync recreates it. A database that doesn't exist
+            //yet has no lock to clear, and MigrateAsync has to be the one that creates the file.
+            if (await db.Database.CanConnectAsync())
+                await db.Database.ExecuteSqlRawAsync("DROP TABLE IF EXISTS \"__EFMigrationsLock\"");
+
             //Creates the database and applies every migration not yet applied. Never call this inside an explicit transaction.
             await db.Database.MigrateAsync();
             Debug.WriteLine($"Database migrated: {db.Database.GetDbConnection().DataSource}");
