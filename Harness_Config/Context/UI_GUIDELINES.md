@@ -324,6 +324,8 @@ Add task pins Cancel and Save under the scrolling form, so they are in view when
 
 A date field always holds a date: on Windows, clicking the selected day again keeps it (`WinUIDatePicker`). A form saved with a date missing, or an appointment with a time missing, shows an alert and keeps what was entered.
 
+The baby form asks, in this order, for the name, "Not born yet", the date, sex ("Girl", "Boy" or "Not known yet", the default, never required), weight and height, last feed and last sleep. With "Not born yet" ticked the date is labelled "Due date" (the screen reader's hint follows), and weight, height, last feed and last sleep are hidden and saved empty; the date and what was typed are kept while the box changes. A baby stays expected, past the due date too, until the parent unticks it. A born baby can't be saved with a date still ahead: "That date is still ahead" asks for the birth day or the tick. Weight and height may stay empty, with "No measurements yet? You can add them later." under them; last feed and last sleep keep their prefilled times.
+
 Favor:
 
 - Minimal steps

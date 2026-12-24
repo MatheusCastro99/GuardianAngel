@@ -78,10 +78,28 @@ namespace GuardianAngel.Tests.Services.Baby
             Assert.False(MeasurementInput.TryParse("7,5,0", out _));
         }
 
+        //A field left empty is a value that wasn't measured
         [Theory]
         [InlineData(null)]
         [InlineData("")]
         [InlineData("   ")]
+        public void TryParse_Empty_IsZero(string? text)
+        {
+            Assert.True(MeasurementInput.TryParse(text, out double value));
+            Assert.Equal(0, value);
+        }
+
+        [Theory]
+        [InlineData("en-US")]
+        [InlineData("de-DE")]
+        public void Format_Zero_IsEmpty(string culture)
+        {
+            CultureInfo.CurrentCulture = new CultureInfo(culture);
+
+            Assert.Equal(string.Empty, MeasurementInput.Format(0));
+        }
+
+        [Theory]
         [InlineData(".")]
         [InlineData("abc")]
         [InlineData("-1")]
