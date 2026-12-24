@@ -188,12 +188,12 @@ public partial class CalendarPage : ContentPage
 
     private async Task AddNewAppointment(DateTime? AppointmentDate) //Triggers AddTaskPage Modal with the specified DateTime from event handler
     {
-        await Navigation.PushModalAsync(new AddTaskPage(_taskListService, _babyFilterService, AppointmentDate));
+        await ModalGuard.PushOnceAsync(Navigation, () => new AddTaskPage(_taskListService, _babyFilterService, AppointmentDate));
     }
 
     private async Task EditAppointment(AppointmentModel appointmentToEdit) //Triggers AddTaskPage Modal with the specified AppointmentModel
     {                                                                       //from event handler
         if (appointmentToEdit is null) return;
-        await Navigation.PushModalAsync(new AddTaskPage(_taskListService, _babyFilterService, appointmentToEdit));
+        await ModalGuard.PushOnceAsync(Navigation, () => new AddTaskPage(_taskListService, _babyFilterService, appointmentToEdit));
     }
 }

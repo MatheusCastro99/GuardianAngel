@@ -14,7 +14,6 @@ public partial class BabyProfilePage : ContentPage
     private readonly IVaccineCatalog _vaccineCatalog;
     private readonly IVaccineService _vaccineService;
     private readonly Guid _babyId;
-    private bool _isOpeningEditor;
 
     public BabyProfilePage(IBabyProfileService babyProfileService, IVaccineCatalog vaccineCatalog, IVaccineService vaccineService, Guid babyId)
     {
@@ -239,11 +238,6 @@ public partial class BabyProfilePage : ContentPage
     //The record is looked up by baby and vaccine Id at tap time (ADR-007), so a record saved a moment ago is found.
     private async Task OpenVaccineRecordAsync(object? sender)
     {
-        if (_isOpeningEditor || Navigation.ModalStack.Count > 0)
-        {
-            return;
-        }
-
         if (sender is not BindableObject { BindingContext: VaccineRow { Vaccine: var vaccine } } || BindingContext is not BabyModel babyProfile)
         {
             return;
@@ -251,42 +245,17 @@ public partial class BabyProfilePage : ContentPage
 
         VaccinationRecordModel? record = _vaccineService.GetRecordsForBaby(_babyId).FirstOrDefault(x => x.VaccineId == vaccine.Id);
 
-        _isOpeningEditor = true;
-
-        try
-        {
-            await Navigation.PushModalAsync(new AddVaccineRecordPage(_vaccineService, vaccine, _babyId, babyProfile.Name, record));
-        }
-        finally
-        {
-            _isOpeningEditor = false;
-        }
+        await ModalGuard.PushOnceAsync(Navigation, () => new AddVaccineRecordPage(_vaccineService, vaccine, _babyId, babyProfile.Name, record));
     }
 
-    //Same guard as the vaccine rows: a second tap while an editor is opening or open would stack another one on top,
-    //and the later save would undo the earlier one
     private async void OnEditClicked(object? sender, EventArgs e)
     {
-        if (_isOpeningEditor || Navigation.ModalStack.Count > 0)
-        {
-            return;
-        }
-
         if (BindingContext is not BabyModel babyProfile)
         {
             return;
         }
 
-        _isOpeningEditor = true;
-
-        try
-        {
-            await Navigation.PushModalAsync(new AddBabyPage(_babyProfileService, babyProfile));
-        }
-        finally
-        {
-            _isOpeningEditor = false;
-        }
+        await ModalGuard.PushOnceAsync(Navigation, () => new AddBabyPage(_babyProfileService, babyProfile));
     }
 
     private async void OnDeleteClicked(object? sender, EventArgs e)

@@ -281,8 +281,11 @@ namespace GuardianAngel.UI.Pages
 
         private async void OnAddBabyProfileClicked(object? sender, EventArgs e)
         {
-            _returnFocusToAddProfile = true;
-            await Navigation.PushModalAsync(new AddBabyPage(_babyProfileService));
+            await ModalGuard.PushOnceAsync(Navigation, () =>
+            {
+                _returnFocusToAddProfile = true; //Only when the form really opens: the OnAppearing after its close uses it up
+                return new AddBabyPage(_babyProfileService);
+            });
         }
 
         //Closing Add baby after key input (hardware or injected) can leave Android's focus on Shell's page container, which draws

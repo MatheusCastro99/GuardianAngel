@@ -80,7 +80,7 @@ public partial class ChecklistPage : ContentPage
     //Method Bound to NewTask button on .xaml
     private async void onAddTaskClicked(object? sender, EventArgs e)
     {
-        await Navigation.PushModalAsync(new AddTaskPage(_taskListService, _babyFilterService));
+        await ModalGuard.PushOnceAsync(Navigation, () => new AddTaskPage(_taskListService, _babyFilterService));
     }
 
     private async Task DeleteTaskAsync(TaskModel taskToDelete)
@@ -230,16 +230,10 @@ public partial class ChecklistPage : ContentPage
     {
         if (taskToEdit is null) return;
 
-        if (taskToEdit is AppointmentModel appointmentToEdit) //Checks task type to trigger right constructor on AddTaskPage
-        {
-            await Navigation.PushModalAsync(
-                new AddTaskPage(_taskListService, _babyFilterService, appointmentToEdit));
-        }
-        else
-        {
-            await Navigation.PushModalAsync(
-                new AddTaskPage(_taskListService, _babyFilterService, taskToEdit));
-        }
+        //Checks task type to trigger right constructor on AddTaskPage
+        await ModalGuard.PushOnceAsync(Navigation, () => taskToEdit is AppointmentModel appointmentToEdit
+            ? new AddTaskPage(_taskListService, _babyFilterService, appointmentToEdit)
+            : new AddTaskPage(_taskListService, _babyFilterService, taskToEdit));
     }
 
     private async void OnChecklistBabyFilterClicked(object? sender, EventArgs e)

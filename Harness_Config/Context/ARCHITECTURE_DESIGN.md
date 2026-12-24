@@ -140,6 +140,7 @@ UI/Services/
 - ToastService.cs
 - AlertService.cs
 - PaletteService.cs
+- ModalGuard.cs
 - WordFit.cs
 - CrowdedGrid.cs
 
