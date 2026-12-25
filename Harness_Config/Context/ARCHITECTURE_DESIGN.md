@@ -222,6 +222,14 @@ A migration that changes a column rebuilds the SQLite table, which is not atomic
 
 Never edit or delete a migration that is merged: add a new one. `dotnet ef migrations list` (same two project options) shows what the snapshot knows.
 
+### Throwaway data on Windows (#236)
+
+How to build and start it: `docs/README.md`, Run on throwaway data.
+
+- `-p:ThrowawayData=true` (Windows Debug only) builds a second exe whose `ApplicationId` is `guardianangel.throwaway`. MAUI names the app's data folder from the publisher name and that ID, both compiled into the assembly, so the database (`FileSystem.AppDataDirectory`), `Preferences` and `SecureStorage` move together, with no change to the storage code. The build also defines `THROWAWAY_DATA`, which adds the sample babies and vaccination records (ADR-009).
+- It has its own `bin\Throwaway` and `obj\Throwaway`. Trap: MAUI's `MauiGeneratePackageAppxManifest` target doesn't list `ApplicationId` among its inputs, so changing only the ID in a shared `obj` can keep the old one, and the "throwaway" exe would open the real data. So the `CheckThrowawayDataId` target fails the build unless the compiled ID is the throwaway one, and `CheckThrowawayDataUse` rejects any other value of the property, Release, and other platforms.
+- A new kind of on-device storage must stay under MAUI's app folder (`AppDataDirectory`, `Preferences`, `SecureStorage`) to be covered. Anything written to a fixed path or another system store would be shared with the real data.
+
 ### Secrets at build time
 
 - `.env` is for development only and is a build input only: the `GenerateBuildSecrets` target compiles its values into `BuildSecrets`. CI builds without the license on purpose, since nothing it builds ships; the Phase 8 release pipelines (#173, #178) will supply the key from GitHub Secrets to the builds they ship.

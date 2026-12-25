@@ -29,6 +29,7 @@ Docs are read when the work needs them, never all up front.
 Run project checks through the runner, never by hand: `node .claude/scripts/check.cjs <fast|full|id>`. It keeps the real exit code and trims the output. Check IDs are in `.claude/harness.json`.
 
 - Build the Windows app (optional; CI's `windows-build` and `android-build` checks are the gate): `dotnet build GuardianAngel.csproj -f net10.0-windows10.0.19041.0`. With a target framework, always name the project.
+- Windows app on throwaway data, for UI checks or by hand (#236): `dotnet build GuardianAngel.csproj -f net10.0-windows10.0.19041.0 -p:ThrowawayData=true`, then start `bin/Throwaway/net10.0-windows10.0.19041.0/win-x64/GuardianAngel.exe`. Don't start the `bin/Debug` one for a check: it opens the owner's data.
 - Schema change: add a migration through `tools/GuardianAngel.DesignTime`; the steps are in `ARCHITECTURE_DESIGN.md` › Schema changes (ADR-002).
 
 Scripting runtime: Node only; no Python. Script with it; don't reach for another first.

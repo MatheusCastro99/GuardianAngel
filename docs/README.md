@@ -372,6 +372,22 @@ Name the project: at the root, MSBuild otherwise builds the solution (`GuardianA
 
 The build compiles the Syncfusion license from `SYNCFUSION_LICENSE` in `.env` (CI builds without it; shipped builds will get it from the environment). A key is valid for one Syncfusion major version only, so a major package upgrade needs a new key.
 
+### Run on throwaway data (Windows)
+
+A second Debug build keeps its database, preferences and Cub's API key in a folder of its own, so a UI check or a trial by hand leaves your data alone. It starts with the sample tasks, and with sample babies and vaccination records. From the repo root, build it:
+
+```powershell
+dotnet build GuardianAngel.csproj -f net10.0-windows10.0.19041.0 -p:ThrowawayData=true
+```
+
+Then start it:
+
+```powershell
+bin\Throwaway\net10.0-windows10.0.19041.0\win-x64\GuardianAngel.exe
+```
+
+To start fresh, close the app, then delete `%LOCALAPPDATA%\Matheus Castro\guardianangel.throwaway` (only that folder: `dev.matheuscastro.guardianangel` next to it is your real data). The sample dates are set on the first start, so delete it for fresh "due today" samples.
+
 ### Test
 
 ```bash
