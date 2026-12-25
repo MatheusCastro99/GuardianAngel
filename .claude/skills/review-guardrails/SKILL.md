@@ -56,7 +56,7 @@ For each check, confirm it with evidence from the code (`file:line`), not from m
 - Detail and read-only pages use `PushAsync`; add/edit editors use `PushModalAsync`.
 
 ### Seeding (ADR-009)
-- Mock data goes only through the cache service that owns it, only in Debug builds, and only when that data is empty. Sample babies and vaccination records are seeded only under `#if THROWAWAY_DATA`: flag a call that a normal Debug build would run, since it opens the owner's real data.
+- Mock data goes only through the cache service that owns it, only in Debug builds, and only when that data is empty. Sample tasks may go into every Debug build. Sample babies and vaccination records are seeded only under `#if THROWAWAY_DATA`: flag any call that would seed them in a normal Debug build, since it opens the owner's real data.
 
 ### Schema and migrations (ADR-002)
 - A change to the EF model (the `TrackerContext` configuration, or a mapped property) comes with a generated migration in `Core/Persistence/Migrations` (made through `tools/GuardianAngel.DesignTime`, never hand-written). Flag a diff that changes the model with no new migration; logic that isn't mapped needs none, and `HasPendingModelChanges` (in `MigrationTests`) is the test.
