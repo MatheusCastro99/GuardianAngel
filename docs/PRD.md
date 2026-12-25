@@ -102,7 +102,7 @@ GuardianAngel/
 │   │   │   ├── CubGuidelines.cs - Cub's fixed chat rules, the style and length lines, the baby block, the grader's prompt, the retry notes, and the caps
 │   │   │   ├── CubReplyChecks.cs - The code checks on a reply: empty, cut off, or markdown
 │   │   │   └── CubReplyService.cs - The sanity layer: asks Cub, checks and grades the reply, and retries once
-│   │   └── TrackerDataSeeder.cs - Debug-only mock data seeding
+│   │   └── TrackerDataSeeder.cs - Debug-only mock data seeding (sample babies and vaccines only in the throwaway-data build)
 │   ├── Interfaces/
 │   │   ├── Baby/
 │   │   │   ├── IBabyProfileService.cs - Interface for BabyProfileService

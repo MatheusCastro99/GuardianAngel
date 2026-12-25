@@ -12,9 +12,11 @@ namespace GuardianAngel
         private readonly ITaskListService _taskListService;
         private readonly IBabyProfileService _babyProfileService;
         private readonly IVaccineService _vaccineService;
+        private readonly IVaccineCatalog _vaccineCatalog;
         private Task? _startupTask;
 
-        public App(ITaskListService taskListService, IBabyProfileService babyProfileService, IVaccineService vaccineService)
+        public App(ITaskListService taskListService, IBabyProfileService babyProfileService, IVaccineService vaccineService,
+            IVaccineCatalog vaccineCatalog)
         {
             InitializeComponent();
 
@@ -27,6 +29,7 @@ namespace GuardianAngel
             _taskListService = taskListService;
             _babyProfileService = babyProfileService;
             _vaccineService = vaccineService;
+            _vaccineCatalog = vaccineCatalog;
         }
 
         protected override Window CreateWindow(IActivationState? activationState)
@@ -105,6 +108,10 @@ namespace GuardianAngel
             //Seeds through the cache, so TaskListService stays the only task writer (ADR-001). Deliberately not caught:
             //seeding only runs in Debug builds, so a failed seed should crash loudly rather than be reported to a user.
             await TrackerDataSeeder.SeedIfEmptyAsync(_taskListService);
+#if THROWAWAY_DATA
+            //Only the throwaway-data build (#236): a normal Debug build opens real data, so it never gets sample babies (ADR-009)
+            await TrackerDataSeeder.SeedSampleBabiesIfEmptyAsync(_babyProfileService, _vaccineService, _vaccineCatalog);
+#endif
         }
     }
 }
