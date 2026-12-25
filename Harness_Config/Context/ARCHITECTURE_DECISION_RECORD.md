@@ -125,7 +125,7 @@ Status: Accepted, current.
 
 ### ADR-009
 
-Mock data is seeded only through TaskListService, only in Debug builds, and only when the task list is empty.
+Mock data is seeded only through the cache service that owns it, only in Debug builds, and only when that data is empty. Sample tasks go into every Debug build, through `TaskListService`. Sample babies and their vaccination records go only into the throwaway-data build (`THROWAWAY_DATA`, #236), through `BabyProfileService` and `VaccineService`, when there are no babies.
 
 Reason:
 - Keeps the app in a known state for development and testing.

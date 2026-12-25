@@ -56,6 +56,31 @@
 		<WindowsSdkPackageVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.19041.87</WindowsSdkPackageVersion>
 	</PropertyGroup>
 
+	<!-- Throwaway data (#236): -p:ThrowawayData=true builds a second Debug exe for Windows with its own ApplicationId, so MAUI keeps its
+	     database, Preferences and SecureStorage in another folder. It needs its own obj too: MAUI's manifest target doesn't list ApplicationId
+	     among its inputs, so changing only the ID in a shared obj can keep the old one and open the real data. -->
+	<PropertyGroup Condition="'x$(ThrowawayData)' == 'xtrue' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+		<ApplicationId>guardianangel.throwaway</ApplicationId>
+		<DefineConstants>$(DefineConstants);THROWAWAY_DATA</DefineConstants>
+		<OutputPath>bin\Throwaway\</OutputPath>
+		<IntermediateOutputPath>obj\Throwaway\</IntermediateOutputPath>
+	</PropertyGroup>
+
+	<!-- Any other use of ThrowawayData fails: the app must never be built as if it were separate while opening the real data.
+	     The x prefix forces a string comparison: MSBuild otherwise treats yes and on as equal to true. -->
+	<Target Name="CheckThrowawayDataUse" BeforeTargets="BeforeBuild" Condition="'$(ThrowawayData)' != ''">
+		<Error Condition="'x$(ThrowawayData)' != 'xtrue' Or '$(Configuration)' != 'Debug' Or $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'windows'" Text="ThrowawayData=$(ThrowawayData) is not supported for $(TargetFramework) $(Configuration): only ThrowawayData=true, on a Debug build for Windows (docs/README.md, Build)." />
+	</Target>
+
+	<!-- Fails closed: reads the ID compiled into the assembly, also when the generated file was already up to date. -->
+	<Target Name="CheckThrowawayDataId" BeforeTargets="CoreCompile" DependsOnTargets="GenerateAssemblyInfo" Condition="'$(ThrowawayData)' != ''">
+		<PropertyGroup>
+			<_ThrowawayIdAttribute>AppInfo.PackageName&quot;, &quot;guardianangel.throwaway&quot;</_ThrowawayIdAttribute>
+			<_AssemblyInfoText Condition="Exists('$(GeneratedAssemblyInfoFile)')">$([System.IO.File]::ReadAllText('$(GeneratedAssemblyInfoFile)'))</_AssemblyInfoText>
+		</PropertyGroup>
+		<Error Condition="!$(_AssemblyInfoText.Contains('$(_ThrowawayIdAttribute)'))" Text="The throwaway build did not get the ApplicationId guardianangel.throwaway, so it could open the real data. Delete obj\Throwaway and build again." />
+	</Target>
+
 	<ItemGroup>
 		<!-- App Icon -->
 		<!-- Windows gets the head and wings unplated (Resources\AppIcon\Windows, same file name so no generated name changes), on a transparent background: a Color here would fill every raster, the unplated ones too. The other platforms get the plated icon.
