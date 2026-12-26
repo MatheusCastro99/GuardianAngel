@@ -174,6 +174,7 @@ Platforms/Windows/
 - ShellTabBarFooter.cs
 - WinUITapTargets.cs
 - WinUIDatePicker.cs
+- WinUIWindowSize.cs
 
 UI/Converters/
 
@@ -271,3 +272,4 @@ How to build and start it: `docs/README.md`, Run on throwaway data.
 - The app is pinned to the light theme (`App.xaml.cs`, through `UserAppTheme`); the boy and girl palettes take the place of a dark mode (UI_GUIDELINES.md).
 - `PaletteService` applies the palette and saves the choice in Preferences (a device UI setting, not database data). On Android it also paints the status bar in the palette's `GuardianAngelBackground` with dark icons (CommunityToolkit `StatusBar`), at window creation and after each switch, and gives each modal's own dialog window the same color and icons when it opens. It also layers the palette's theme overlay (`Platforms/Android/Resources/values/styles.xml`) over the activity's theme, from `MainActivity` each time a theme is applied and after each switch, so the native dialogs, pickers and entry underline take the palette's `PrimaryDark`.
 - The Windows title bar uses the nav bar colors through a MAUI `TitleBar`.
+- On Windows the window opens at 1200 x 800 device-independent units, capped to the work area of the screen it opens on (without the taskbar) and centered in it (`WinUIWindowSize`, on the `OnWindowCreated` lifecycle event). It is sized once, at creation; a size the user picks afterwards is kept while the app runs, and it isn't remembered between runs.

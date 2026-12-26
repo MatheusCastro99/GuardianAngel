@@ -54,6 +54,7 @@ namespace GuardianAngel
             WinUI.ShellTabBarFooter.Register();
             WinUI.WinUITapTargets.Register();
             WinUI.WinUIDatePicker.Register();
+            WinUI.WinUIWindowSize.Register(builder);
 #endif
 
 #if ANDROID
