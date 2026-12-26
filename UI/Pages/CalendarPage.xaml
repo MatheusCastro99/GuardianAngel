@@ -45,8 +45,7 @@
                 SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
                 BackgroundColor="{DynamicResource GuardianAngelSurface}"
                 ShowNavigationArrows="False"
-                ShowTodayButton="False"
-                MinimumHeightRequest="420">
+                ShowTodayButton="False">
                 <!--The built-in arrows and Today button are 35x32 dp, under the 48 dp minimum, and Syncfusion offers no size for them. Our own controls
                     sit in the header template. The header and today brushes are set in CalendarPage.xaml.cs so they follow the active palette (#193)-->
                 <scheduler:SfScheduler.TodayTextStyle>
