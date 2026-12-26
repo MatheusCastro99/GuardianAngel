@@ -26,6 +26,11 @@ public partial class CalendarPage : ContentPage
         //The scheduler starts its week on Sunday unless told otherwise. Home's week count follows the culture too
         Calendar.FirstDayOfWeek = CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
 
+        //The leading space is for screen readers: a time cell's name joins the date and this text with nothing between (#231)
+        Calendar.DaysView.TimeFormat = " h tt";
+
+        Calendar.DisplayDate = GridTopFor(DateTime.Now);
+
         _taskListService = taskListService;
         _babyProfileService = babyProfileService;
         _babyFilterService = babyFilterService;
@@ -120,8 +125,20 @@ public partial class CalendarPage : ContentPage
 
     private void OnCalendarForwardClicked(object? sender, EventArgs e) => Calendar.Forward();
 
-    //The current time, not midnight: DisplayDate also sets the grid's scroll position
-    private void OnCalendarTodayClicked(object? sender, EventArgs e) => Calendar.DisplayDate = DateTime.Now;
+    //Today lands where opening does, at the current week and the same place in the grid
+    private void OnCalendarTodayClicked(object? sender, EventArgs e) => Calendar.DisplayDate = GridTopFor(DateTime.Now);
+
+    //The time at the top of the grid: DisplayDate also sets the scroll position. The 75 minute lead keeps the current hour's label
+    //and anything under way in view (#231)
+    private static DateTime GridTopFor(DateTime now)
+    {
+        DateTime top = now.AddMinutes(-75);
+        if (top.Date == now.Date) return top;
+
+        //Never the day before, which can be in the previous week. The offset grows with the clock (45 s at most, under 1 dp), so a
+        //second press of Today does not set an equal value, which a bindable property ignores
+        return now.Date + now.TimeOfDay / 100;
+    }
 
     private async void OnCalendarBabyFilterClicked(object? sender, EventArgs e)
     {
