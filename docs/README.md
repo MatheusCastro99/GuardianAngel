@@ -302,7 +302,8 @@ GuardianAngel/
 │   └── Windows/
 │       ├── ShellTabBarFooter.cs
 │       ├── WinUITapTargets.cs
-│       └── WinUIDatePicker.cs
+│       ├── WinUIDatePicker.cs
+│       └── WinUIWindowSize.cs
 ├── Resources/
 │   ├── Raw/
 │   │   └── cub.json
