@@ -26,6 +26,9 @@ public partial class CalendarPage : ContentPage
         //The scheduler starts its week on Sunday unless told otherwise. Home's week count follows the culture too
         Calendar.FirstDayOfWeek = CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
 
+        //The leading space is for screen readers: a time cell's name joins the date and this text with nothing between (#231)
+        Calendar.DaysView.TimeFormat = " h tt";
+
         _taskListService = taskListService;
         _babyProfileService = babyProfileService;
         _babyFilterService = babyFilterService;
