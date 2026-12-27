@@ -56,6 +56,11 @@
 		<WindowsSdkPackageVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.19041.87</WindowsSdkPackageVersion>
 	</PropertyGroup>
 
+	<!-- Windows has its own entry point (Platforms\Windows\Program.cs), so a second copy of the app exits before it starts (#232) -->
+	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+		<DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+	</PropertyGroup>
+
 	<!-- Throwaway data (#236): -p:ThrowawayData=true builds a second Debug exe for Windows with its own ApplicationId, so MAUI keeps its
 	     database, Preferences and SecureStorage in another folder. It needs its own obj too: MAUI's manifest target doesn't list ApplicationId
 	     among its inputs, so changing only the ID in a shared obj can keep the old one and open the real data. -->
