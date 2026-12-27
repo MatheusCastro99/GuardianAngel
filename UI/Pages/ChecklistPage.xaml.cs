@@ -1,3 +1,4 @@
+using GuardianAngel.Core.Collections;
 using GuardianAngel.Core.Exceptions;
 using GuardianAngel.Core.Interfaces.Baby;
 using GuardianAngel.Core.Interfaces.TaskList;
@@ -16,6 +17,16 @@ public partial class ChecklistPage : ContentPage
     private readonly IBabyFilterService _babyFilterService;
     private Guid? _selectedBabyFilterId;
     private bool _isUpdatingOrderingSwitches;
+
+    //Task card layout, in device-independent units
+    private const double SideBySideSpacing = 12; //Between the text and what sits beside it
+    private const double MinTitleWidth = 280; //Narrower than this with all three beside it, and edit and delete go to the chip row
+    private const double ChipRowButtonSpacing = 8;
+    private const double StackedTopMargin = 4; //Between the text and the buttons under it
+    private const double ChipTopMargin = 10;
+    private const double TapTarget = 48; //The done box and each icon button, before a card can be measured
+    private const double PagePadding = 40; //The page grid's Padding="20", on both sides
+    private const double CardPadding = 32; //The card border's Padding="16", on both sides
     public ObservableCollection<TaskModel> TaskList { get; } = new(); //Will hold instances of TaskModel and AppointmentModel
 
     //Baby name lookup consumed by AssociatedBabyNameConverter. Replaced (not mutated) on every refresh so the
@@ -128,14 +139,37 @@ public partial class ChecklistPage : ContentPage
     }
 
     //A recycled card keeps its size when it is bound to another task, so no SizeChanged follows: lay it out again for the new text.
-    //Dispatched, so the labels have their new text by then
+    //Dispatched, so the labels have their new text by then. A new card has no size yet: it is placed at once by the width rule, so it
+    //is not drawn wide and then rearranged (Android), and the dispatched pass and the size change correct large text
     private void OnTaskRowBindingContextChanged(object? sender, EventArgs e)
     {
         if (sender is Grid row)
         {
+            if (row.Width <= 0)
+            {
+                PlaceNewTaskRow(row);
+            }
+
             row.Dispatcher.Dispatch(() => LayOutTaskRow(row));
         }
     }
+
+    //The text can't be measured before the card is on screen, so only the narrow or wide rule applies, from the width the card will get
+    private void PlaceNewTaskRow(Grid row)
+    {
+        double listWidth = TaskCards.Width > 0 ? TaskCards.Width : Math.Min(Width - PagePadding, TaskCards.MaximumWidthRequest);
+
+        if (listWidth <= 0)
+        {
+            return;
+        }
+
+        bool narrow = IsNarrowRow(listWidth - CardPadding, TapTarget, 2 * TapTarget);
+        PlaceTaskRow(row, narrow, stacked: false);
+    }
+
+    private static bool IsNarrowRow(double rowWidth, double doneWidth, double editDeleteWidth) =>
+        rowWidth - doneWidth - editDeleteWidth - SideBySideSpacing < MinTitleWidth;
 
     private static void LayOutTaskRow(Grid row)
     {
@@ -150,21 +184,25 @@ public partial class ChecklistPage : ContentPage
         Label name = ((FlexLayout)text.Children[0]).Children.OfType<Label>().First();
         Label description = text.Children.OfType<Label>().First();
 
-        const double SideBySideSpacing = 12; //Between the text and what sits beside it
-        const double MinTitleWidth = 280; //Narrower than this with all three beside it, and edit and delete go to the chip row
-        const double ChipRowButtonSpacing = 8;
-        const double StackedTopMargin = 4; //Between the text and the buttons under it
-        const double ChipTopMargin = 10;
-
         double doneWidth = done.Measure(double.PositiveInfinity, double.PositiveInfinity).Width;
         editDelete.ColumnSpacing = 0; //Measured without the chip row's gap, so the same width decides every time
         double editDeleteWidth = editDelete.Measure(double.PositiveInfinity, double.PositiveInfinity).Width;
-        bool narrow = row.Width - doneWidth - editDeleteWidth - SideBySideSpacing < MinTitleWidth;
+        bool narrow = IsNarrowRow(row.Width, doneWidth, editDeleteWidth);
 
         //Narrow: the edit and delete pair sits on the chip row, so only the done box is beside the text
         double besideWidth = narrow ? doneWidth : doneWidth + editDeleteWidth;
         double wordWidth = Math.Max(WordFit.WidestWord(name, row), WordFit.WidestWord(description, row));
         bool stacked = wordWidth > row.Width - besideWidth - SideBySideSpacing;
+
+        PlaceTaskRow(row, narrow, stacked);
+    }
+
+    //Moves the card's cells to where the decision says
+    private static void PlaceTaskRow(Grid row, bool narrow, bool stacked)
+    {
+        VerticalStackLayout text = row.Children.OfType<VerticalStackLayout>().First();
+        CheckBox done = row.Children.OfType<CheckBox>().First();
+        Grid editDelete = row.Children.OfType<Grid>().First();
 
         text.Margin = new Thickness(0, 0, stacked ? 0 : SideBySideSpacing, 0);
         Grid.SetColumnSpan(text, stacked ? 3 : 1);
@@ -263,12 +301,8 @@ public partial class ChecklistPage : ContentPage
             .GetTasks(_selectedBabyFilterId, isPendingFirst, isDateOrderEnabled)
             .ToList();
 
-        TaskList.Clear();
-
-        foreach (TaskModel task in visibleTasks)
-        {
-            TaskList.Add(task);
-        }
+        //Single-item changes matched by Id rather than clear and refill, so the list stays where the user scrolled to
+        TaskList.UpdateByKey(visibleTasks, task => task.Id);
     }
 
     private void RefreshSelectedBabyFilterLabel()

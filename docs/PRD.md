@@ -122,7 +122,8 @@ GuardianAngel/
 │   │   ├── EfTrackerDbService.cs - EF Core + SQLite implementation of ITrackerDbService
 │   │   └── Migrations/ - Generated EF Core migrations and the model snapshot
 │   ├── Collections/
-│   │   └── RangeObservableCollection.cs - ObservableCollection that adds many items with one notification
+│   │   ├── RangeObservableCollection.cs - ObservableCollection that adds many items with one notification
+│   │   └── ObservableCollectionExtensions.cs - Updates a shown list with single-item changes matched by key, so it keeps its scroll position
 │   ├── Exceptions/
 │   │   ├── DbCommunicationException.cs - Raised when the local database can't be read or written
 │   │   ├── KeyStorageException.cs - Raised when the device's secure storage can't save or remove the user's key

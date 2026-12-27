@@ -249,7 +249,8 @@ GuardianAngel/
 │   │   └── Migrations/
 │   │
 │   ├── Collections/
-│   │   └── RangeObservableCollection.cs
+│   │   ├── RangeObservableCollection.cs
+│   │   └── ObservableCollectionExtensions.cs
 │   │
 │   ├── Exceptions/
 │   │   ├── DbCommunicationException.cs

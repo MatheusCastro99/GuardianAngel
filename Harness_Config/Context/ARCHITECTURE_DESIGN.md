@@ -99,6 +99,7 @@ Core/Persistence/
 Core/Collections/
 
 - RangeObservableCollection.cs
+- ObservableCollectionExtensions.cs
 
 Core/Exceptions/
 
@@ -194,7 +195,7 @@ test/GuardianAngel.Tests/ (a separate plain `net10.0` xUnit project; it links th
   - TaskList/: TaskCrudTests.cs, TaskConversionTests.cs, TaskSortingTests.cs, TaskFilteringTests.cs
   - Vaccine/: VaccinationRecordCrudTests.cs
   - Cub/: CubGuidelinesTests.cs, CubReplyChecksTests.cs, CubReplyServiceTests.cs
-  - CollidingDataTests.cs, MigrationTests.cs (cross-feature, stay at the root)
+  - CollidingDataTests.cs, KeyedListUpdateTests.cs, MigrationTests.cs (cross-feature, stay at the root)
 - Models/ (model logic; feature subfolders mirror `Core/Models`):
   - Baby/: BabyModelTests.cs
   - TaskList/: TaskModelTests.cs
