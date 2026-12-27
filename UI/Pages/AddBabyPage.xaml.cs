@@ -107,7 +107,14 @@ public partial class AddBabyPage : ContentPage
 
     private async void OnCancelClicked(object? sender, EventArgs e)
     {
-        await Navigation.PopModalAsync();
+        await ModalGuard.CloseOnceAsync(this);
+    }
+
+    //Android's Back closes the form the same guarded way as Cancel
+    protected override bool OnBackButtonPressed()
+    {
+        _ = ModalGuard.CloseOnceAsync(this);
+        return true;
     }
 
     private async void OnSaveClicked(object? sender, EventArgs e)
@@ -141,7 +148,7 @@ public partial class AddBabyPage : ContentPage
         if (_babyProfileOnEdit is null)
         {
             await _babyProfileService.AddAsync(validatedProfile);
-            await Navigation.PopModalAsync();
+            await ModalGuard.CloseOnceAsync(this);
             ToastService.Show(ToastKind.BabyProfileCreated);
         }
         else
@@ -159,7 +166,7 @@ public partial class AddBabyPage : ContentPage
                 LastSleep = validatedProfile.LastSleep
             };
             await _babyProfileService.UpdateAsync(updatedProfile);
-            await Navigation.PopModalAsync();
+            await ModalGuard.CloseOnceAsync(this);
             ToastService.Show(ToastKind.BabyProfileUpdated);
         }
     }

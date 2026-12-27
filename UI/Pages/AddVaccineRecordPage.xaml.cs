@@ -165,7 +165,14 @@ public partial class AddVaccineRecordPage : ContentPage
 
     private async void OnCancelClicked(object? sender, EventArgs e)
     {
-        await Navigation.PopModalAsync();
+        await ModalGuard.CloseOnceAsync(this);
+    }
+
+    //Android's Back closes the form the same guarded way as Cancel
+    protected override bool OnBackButtonPressed()
+    {
+        _ = ModalGuard.CloseOnceAsync(this);
+        return true;
     }
 
     private async void OnSaveClicked(object? sender, EventArgs e)
@@ -201,13 +208,13 @@ public partial class AddVaccineRecordPage : ContentPage
         if (_recordOnEdit is null)
         {
             await _vaccineService.AddAsync(validatedRecord);
-            await Navigation.PopModalAsync();
+            await ModalGuard.CloseOnceAsync(this);
             ToastService.Show(justCompleted ? ToastKind.VaccineRecordCompleted : ToastKind.VaccineRecordAdded);
         }
         else
         {
             await _vaccineService.UpdateAsync(validatedRecord);
-            await Navigation.PopModalAsync();
+            await ModalGuard.CloseOnceAsync(this);
             ToastService.Show(justCompleted ? ToastKind.VaccineRecordCompleted : ToastKind.VaccineRecordUpdated);
         }
     }
@@ -301,7 +308,7 @@ public partial class AddVaccineRecordPage : ContentPage
             RemoveButton.IsEnabled = true;
         }
 
-        await Navigation.PopModalAsync();
+        await ModalGuard.CloseOnceAsync(this);
         ToastService.Show(ToastKind.VaccineRecordRemoved);
     }
 }

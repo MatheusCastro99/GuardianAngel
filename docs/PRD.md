@@ -154,7 +154,7 @@ GuardianAngel/
 │   │   ├── ToastService.cs - Toast feedback for successful actions
 │   │   ├── AlertService.cs - Alerts for failures the user must acknowledge
 │   │   ├── PaletteService.cs - Applies the boy or girl palette and remembers the choice
-│   │   ├── ModalGuard.cs - Opens the add and edit forms one at a time, so a double tap can't stack two
+│   │   ├── ModalGuard.cs - Opens and closes the add and edit forms once, so a double tap can't stack two or close twice
 │   │   ├── WordFit.cs - Measures the widest word of a label or button, so a row can move things aside before a word breaks mid-word
 │   │   └── CrowdedGrid.cs - Stacks a two-cell form row when a cell is too wide for its half (large text)
 │   └── Converters/
