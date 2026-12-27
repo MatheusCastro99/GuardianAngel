@@ -7,6 +7,7 @@ using GuardianAngel.Core.Models.Baby;
 using GuardianAngel.Core.Models.Cub;
 using GuardianAngel.Core.Services.Cub;
 using GuardianAngel.UI.Controls;
+using GuardianAngel.UI.Services;
 using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Extensions;
 using Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific;
@@ -221,6 +222,21 @@ public partial class ChatPage : ContentPage
     }
 
     private void OnMessageTextChanged(object? sender, TextChangedEventArgs e) => UpdateSendButton();
+
+    //The native ring turns on its own, whatever the system's animation setting, so it is shown only while the app's animations
+    //run. The line's words stay either way
+    private void OnThinkingIndicatorLoaded(object? sender, EventArgs e)
+    {
+        if (sender is not ActivityIndicator indicator)
+        {
+            return;
+        }
+
+        bool animates = SystemAnimations.AreOn(indicator);
+
+        indicator.IsVisible = animates;
+        indicator.IsRunning = animates;
+    }
 
     //One message at a time: Send waits for Cub's reply, while the box stays free for the next message
     private void UpdateSendButton() =>

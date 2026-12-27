@@ -25,6 +25,7 @@ namespace GuardianAngel.UI.Pages
         private bool _isNavigating;
         private bool _returnFocusToAddProfile;
         private Window? _resumedWindow;
+        private DateTime _cardsDrawnOn = DateTime.Today;
 
         public string GreetingText => DateTime.Now.Hour switch
         {
@@ -394,11 +395,21 @@ namespace GuardianAngel.UI.Pages
         private static string FormatVaccineTag(string label, List<string> vaccineNames) =>
             vaccineNames.Count == 1 ? $"{label}: {vaccineNames[0]}" : $"{label}: {vaccineNames.Count} vaccines · check baby profile";
 
-        //BabyModel has no change notification, so raising BabyProfiles (the same instance) wouldn't redraw a card's age or tag.
-        //Assigning the source again does; it replaces the binding, which only ever pointed at this collection. It resets the
-        //list's scroll position, so only the moments the page is shown again call it (appearing, resuming), not every collection change.
+        //BabyModel has no change notification, so raising BabyProfiles (the same instance) wouldn't redraw a card's age.
+        //Assigning the source again does; it replaces the binding, which only ever pointed at this collection. It blanks the list
+        //for a moment and resets its scroll position, so it happens only when the day has changed since the cards were drawn,
+        //checked when the page is shown again (appearing, resuming). Edits and removals reach the list as collection changes, and
+        //the vaccine tags through VaccineTagsByBabyId.
         private void RefreshBabyCards()
         {
+            DateTime today = DateTime.Today;
+
+            if (today == _cardsDrawnOn)
+            {
+                return;
+            }
+
+            _cardsDrawnOn = today;
             BabyList.ItemsSource = null;
             BabyList.ItemsSource = BabyProfiles;
         }

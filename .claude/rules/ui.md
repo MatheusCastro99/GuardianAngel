@@ -15,6 +15,7 @@ The full guidelines, screen by screen, are in `Harness_Config/Context/UI_GUIDELI
 - **Status** is always spelled out in words, never shown by color alone. Overdue and due states are gentle reminders, with no red or alarm styling.
 - **Controls:** tap targets at least 48x48, with screen-reader labels on icon buttons. Deleting asks first.
 - **Feedback:** brief toasts for success; failures the user must acknowledge use `AlertService` (ADR-013). Cub claps for a completion, nods for an add or update, and stays still for a removal (the API key is the exception: claps when saved, nods when removed). Each animation plays once and never loops.
+- **Motion:** short (about 80-420 ms; Cub's own animations run longer) and calm. It confirms a user's action or Cub's greeting, and a recycled or refreshed item never replays it. Nothing loops except the thinking indicator while Cub is working. Use MAUI animations, so the system's animation setting is respected.
 - **Chat:** opt-in. Cub never opens it, prompts for it, or interrupts with it. A saved API key is never shown again.
 - **Medical content** is reference data, not advice: name the source, point to the pediatrician, never diagnose or prescribe.
 - **Navigation:** the baby profile is read-only and pushed with a back arrow (ADR-004, ADR-016); edits route to their add/edit pages.

@@ -1,6 +1,7 @@
 using GuardianAngel.Core.Exceptions;
 using GuardianAngel.Core.Interfaces.Vaccine;
 using GuardianAngel.Core.Models.Vaccine;
+using GuardianAngel.UI.Controls;
 using GuardianAngel.UI.Services;
 
 namespace GuardianAngel.UI.Pages;
@@ -165,11 +166,19 @@ public partial class AddVaccineRecordPage : ContentPage
 
     private async void OnCancelClicked(object? sender, EventArgs e)
     {
-        await Navigation.PopModalAsync();
+        await ModalGuard.CloseOnceAsync(this);
+    }
+
+    //Android's Back closes the form the same guarded way as Cancel
+    protected override bool OnBackButtonPressed()
+    {
+        _ = ModalGuard.CloseOnceAsync(this);
+        return true;
     }
 
     private async void OnSaveClicked(object? sender, EventArgs e)
     {
+        RemoveButton.IsEnabled = false; //First, so Windows doesn't move focus from Save onto it, where a second Enter would press it
         SaveButton.IsEnabled = false; //Blocks a second tap from saving twice while the save is in flight
 
         try
@@ -182,7 +191,9 @@ public partial class AddVaccineRecordPage : ContentPage
         }
         finally
         {
+            RemoveButton.IsEnabled = true;
             SaveButton.IsEnabled = true;
+            SavedMark.ClearIfOpen(SaveButton, this);
         }
     }
 
@@ -201,13 +212,15 @@ public partial class AddVaccineRecordPage : ContentPage
         if (_recordOnEdit is null)
         {
             await _vaccineService.AddAsync(validatedRecord);
-            await Navigation.PopModalAsync();
+            await SavedMark.PlayOverAsync(SaveButton);
+            await ModalGuard.CloseOnceAsync(this);
             ToastService.Show(justCompleted ? ToastKind.VaccineRecordCompleted : ToastKind.VaccineRecordAdded);
         }
         else
         {
             await _vaccineService.UpdateAsync(validatedRecord);
-            await Navigation.PopModalAsync();
+            await SavedMark.PlayOverAsync(SaveButton);
+            await ModalGuard.CloseOnceAsync(this);
             ToastService.Show(justCompleted ? ToastKind.VaccineRecordCompleted : ToastKind.VaccineRecordUpdated);
         }
     }
@@ -301,7 +314,7 @@ public partial class AddVaccineRecordPage : ContentPage
             RemoveButton.IsEnabled = true;
         }
 
-        await Navigation.PopModalAsync();
+        await ModalGuard.CloseOnceAsync(this);
         ToastService.Show(ToastKind.VaccineRecordRemoved);
     }
 }

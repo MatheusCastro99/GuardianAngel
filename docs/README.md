@@ -249,7 +249,8 @@ GuardianAngel/
 │   │   └── Migrations/
 │   │
 │   ├── Collections/
-│   │   └── RangeObservableCollection.cs
+│   │   ├── RangeObservableCollection.cs
+│   │   └── ObservableCollectionExtensions.cs
 │   │
 │   ├── Exceptions/
 │   │   ├── DbCommunicationException.cs
@@ -281,13 +282,18 @@ GuardianAngel/
 │   │   ├── ToastView.xaml(.cs)
 │   │   ├── PaletteSwitchView.xaml(.cs)
 │   │   ├── CubView.cs
-│   │   └── KeyboardFocusRing.cs
+│   │   ├── KeyboardFocusRing.cs
+│   │   ├── PressFeedback.cs
+│   │   ├── UndoMark.cs
+│   │   ├── SwitchThumb.cs
+│   │   └── SavedMark.cs
 │   │
 │   ├── Services/
 │   │   ├── ToastService.cs
 │   │   ├── AlertService.cs
 │   │   ├── PaletteService.cs
 │   │   ├── ModalGuard.cs
+│   │   ├── SystemAnimations.cs
 │   │   ├── WordFit.cs
 │   │   └── CrowdedGrid.cs
 │   │
@@ -304,6 +310,7 @@ GuardianAngel/
 │       ├── WinUITapTargets.cs
 │       ├── WinUIDatePicker.cs
 │       ├── WinUIWindowSize.cs
+│       ├── WinUITicker.cs
 │       ├── SingleInstance.cs
 │       └── Program.cs
 ├── Resources/

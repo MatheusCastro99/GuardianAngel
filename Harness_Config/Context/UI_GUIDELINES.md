@@ -190,6 +190,8 @@ Favor:
 
 The app should use generous whitespace to create clarity and calm.
 
+On a wide window the content stays in a centred column: Home, Baby Profile, the three forms (Add task's Cancel and Save row too) and Chat are at most 760 wide, and the Checklist's list 750.
+
 Avoid:
 
 - Cramped lists
@@ -213,7 +215,7 @@ Should answer:
 
 The dashboard should feel supportive and informative, not overloaded.
 
-The greeting is the card's headline and follows the hour: "Good morning" (05:00–11:59), "Good afternoon" (12:00–17:59) or "Good evening" (18:00–04:59). On Android the greeting card carries the boy / girl palette switch at its top right, beside the greeting, and when a word of the greeting would not fit beside it (large text) the greeting takes its own full-width row under the switch; on Windows the switch stays on the tab row. The dashboard refreshes when it appears and when the app comes back from the background, so the greeting, the week count, the ages and the vaccine tags are never stale.
+The greeting is the card's headline and follows the hour: "Good morning" (05:00–11:59), "Good afternoon" (12:00–17:59) or "Good evening" (18:00–04:59). On Android the greeting card carries the boy / girl palette switch at its top right, beside the greeting, and when a word of the greeting would not fit beside it (large text) the greeting takes its own full-width row under the switch; on Windows the switch stays on the tab row. The dashboard refreshes when it appears and when the app comes back from the background, so the greeting, the week count, the ages and the vaccine tags are never stale. The baby list itself is redrawn only when the day has changed since it was drawn, so it doesn't blink on return.
 
 The greeting wraps instead of truncating, so it is never cut off on a phone. The three stat tiles read Week, Tasks and Babies over one short line: "Nothing planned" or "{n} planned", "None yet" or "{n} done", "None yet", "1 baby" or "{n} babies". The tiles sit side by side; when a title would not fit its column (a narrow phone or large text) they become three full-width rows, emoji on the left. Android is locked to portrait: the lock is set on the app's only Android activity, so it covers the whole app on every Android device, and a landscape phone would leave too little height for the lists and forms (#176). One exception: Android 16 ignores the lock on large screens (sw600dp and up) for apps that target API 36.
 
@@ -236,6 +238,10 @@ Should answer:
 Checklist items should be easy to scan, easy to complete, and visually calm.
 
 With "Upcoming first" on, the list reads in three groups: open appointments dated today or later (by date, then start time, then priority), then tasks by priority, then past or completed appointments, most recent first. "Past" is by day, so today's appointments stay upcoming until the day is over.
+
+A refresh changes only the cards that changed, matched by Id, so after an add, an edit or a delete the list stays where the user scrolled to. On Windows a sort switch refills the list from the top instead, so the switch stays in view. A card has no selected state. A new card is drawn narrow or wide from the list's width (the window's before the list has one), so it is in its final layout on first showing at the default text size; with large text a card can still move what sits beside its title once it has been measured.
+
+Unchecking a task or appointment is animated over its done box (`UndoMark`, about 420 ms): the check mark turns into an "x", holds, then the box pops away and leaves the empty box. On Android the box keeps its check mark until the change is saved, then the motion starts. It is drawn in the checkbox's own palette color, never red, and only for the parent's own tap: scrolling, a refresh or reopening the page never plays it. Checking keeps each platform's own animation.
 
 Edit and delete are 48x48 icon buttons with screen-reader labels. Deleting a task or appointment asks first. On a narrow card (a phone: less than 280 dp left for the title with all three beside it) the done box stays beside the title and edit and delete move onto the priority chip row, right-aligned with an 8 dp gap; on a wide card (a Windows window) all three sit beside the title. With large text, whatever sits beside the title drops under it when a word would not fit.
 
@@ -275,7 +281,7 @@ Should answer:
 - What happened last (feed, sleep), and how are they growing?
 - Which vaccines are on the schedule, and how far along is each one?
 
-The profile is read-only. Editing routes to AddBabyPage (ADR-004), vaccine records route to AddVaccineRecordPage (row tap or the pencil icon), and the profile is a pushed page with a back arrow (ADR-016). A pushed page (the profile and Chat) hides the Shell tab bar so nothing sits above the keyboard or the content; Windows keeps its top tab row, which also holds the palette switch (#197).
+The profile is read-only. Editing routes to AddBabyPage (ADR-004), vaccine records route to AddVaccineRecordPage (row tap or the pencil icon), and the profile is a pushed page with a back arrow (ADR-016). While a form over the profile is closing, Back does nothing, so a second Back can't close the profile under it. A pushed page (the profile and Chat) hides the Shell tab bar so nothing sits above the keyboard or the content; Windows keeps its top tab row, which also holds the palette switch (#197).
 
 The header reads the age under the name, with the sex before it when known ("Girl · 3 months old"). For an expected baby the Growth and Feeding & sleep cards are hidden; Vaccines stays for every baby. A weight or height that was never entered reads "Not recorded".
 
@@ -301,13 +307,13 @@ Should answer:
 
 With no key saved, the page shows a gentle setup state, never an error. The chat looks like the rest of the app (cards, Cub, warm copy), not an AI console.
 
-Cub's card reads "Cub – is talking about: [picker]" over its tagline, "Here for everyday tips and a kind word." The picker offers "General advice" (the default) or one baby by name, and its screen-reader hint is "Which baby Cub can know about" (a Hint, never a Description, on a picker). It sits in the same field box as the pickers on AddBabyPage (GuardianAngelSurfaceAlt fill, GuardianAngelBorder stroke, RoundRectangle 12, at least 48 high) with its text in GuardianAngelText. When that first line doesn't fit (a phone), the box moves onto its own line under it, and a name longer than the line is cut short inside the box instead of running past the card. With large text, when the picker box alone is wider than the space beside Cub and the gear, the whole line moves under them across the card. The page scrolls when the card, the message box and the disclaimer together are taller than the screen. Without a key there is nothing to pick, so the first line is just "Cub". The parent's messages are on the right (GuardianAngelSecondary, RoundRectangle 18,18,18,6) and Cub's replies on the left (GuardianAngelSurface, RoundRectangle 18,18,6,18), both in PrimaryDarkText, with 16 of space between messages; screen readers hear "You said: …" and "Cub said: …". While a reply is on its way, "Cub is thinking…" shows on the left and Send waits.
+Cub's card reads "Cub – is talking about: [picker]" over its tagline, "Here for everyday tips and a kind word." The picker offers "General advice" (the default) or one baby by name, and its screen-reader hint is "Which baby Cub can know about" (a Hint, never a Description, on a picker). It sits in the same field box as the pickers on AddBabyPage (GuardianAngelSurfaceAlt fill, GuardianAngelBorder stroke, RoundRectangle 12, at least 48 high) with its text in GuardianAngelText. When that first line doesn't fit (a phone), the box moves onto its own line under it, and a name longer than the line is cut short inside the box instead of running past the card. With large text, when the picker box alone is wider than the space beside Cub and the gear, the whole line moves under them across the card. The page scrolls when the card, the message box and the disclaimer together are taller than the screen. Without a key there is nothing to pick, so the first line is just "Cub". The parent's messages are on the right (GuardianAngelSecondary, RoundRectangle 18,18,18,6) and Cub's replies on the left (GuardianAngelSurface, RoundRectangle 18,18,6,18), both in PrimaryDarkText, with 16 of space between messages; screen readers hear "You said: …" and "Cub said: …". While a reply is on its way, "Cub is thinking…" shows on the left, with a small activity indicator beside it that is not read out, and Send waits.
 
 When Cub can't answer, one neutral line takes the thinking line's place: "Cub couldn't answer just now. Check your connection and key, then try again." It is not an alert and not in Cub's voice (ADR-013), and the rest of the app keeps working. When every reply Cub wrote failed the checks (ADR-020), the same kind of line says "Cub couldn't find a good answer to that. Try asking another way."
 
 Settings live behind the gear in a small popup. A saved key is never shown again: only a "Key safely stored" line remains. A mistyped key gets a calm inline hint, not an alert. Replace and Remove ask first. Under the key, "Conversation style" (Supportive, Neutral, Direct) and "Reply length" (Short, Balanced, Detailed) are radio buttons, saved the moment one is picked; they wrap on a narrow phone. The circles are drawn in the palette (a PrimaryDark dot and ring when picked, a GuardianAngelMuted ring when not), so the dot, not only the color, shows the choice.
 
-Every key save, a replace included, first shows a neutral confirm, "Before Cub can chat", that lists what goes to Anthropic: the messages in the chat and, if a baby is picked, their name, sex, age, height, weight and vaccines. It also says feeds and sleeps are never sent, that Anthropic bills the key for each message (Cub's reply and a quick check of it), and that the chat isn't kept. "Save key" stores the key; "Not now" stores nothing and leaves the popup as it was. Like the failure line, it is in the app's voice, not Cub's (ADR-013).
+Every key save, a replace included, first shows a neutral confirm, "Before Cub can chat", that lists what goes to Anthropic: the messages in the chat and, if a baby is picked, their name, sex, age, height, weight and vaccines. It also says feeds and sleeps are never sent, that Anthropic bills the key for each message (Cub's reply and a quick check of it), and that the chat isn't kept. "Save key" stores the key: the key leaves the entry at once, the Save button turns into the ring and check mark, and the popup closes. "Not now" stores nothing and leaves the popup as it was. Like the failure line, it is in the app's voice, not Cub's (ADR-013).
 
 ---
 
@@ -325,6 +331,8 @@ The add/edit flow should be direct, streamlined, and supportive.
 Each modal opens with a compact header: the title (`PageTitle`) and one encouraging caption (`CaptionText`) on the page background, with no card, scrolling away with the form. Modals keep clear of the system bars (`SafeAreaEdges`), so scrolled content stops below the status bar and above the navigation bar.
 
 Add task pins Cancel and Save under the scrolling form, so they are in view when it opens and above the keyboard (the page resizes for the keyboard on Android). A date field fills its whole border, so a tap on the field (outside its thin padding) opens the date dialog. Name and task text start with a capital letter on the keyboard.
+
+When a save goes through, the Save or Update button narrows into a round PrimaryDark ring, a check mark is drawn inside, and the form closes; the toast follows. The button takes no second tap meanwhile (nor does the vaccine form's "Remove record"), and Cancel or Back still close the form once. With system animations off the mark is not drawn and the form closes at once.
 
 A date field always holds a date: on Windows, clicking the selected day again keeps it (`WinUIDatePicker`). A form saved with a date missing, or an appointment with a time missing, shows an alert and keeps what was entered.
 
@@ -424,6 +432,22 @@ Avoid:
 
 ---
 
+### Motion and press feedback
+
+Everything that can be tapped answers the touch. A button or icon button, the Calendar's arrows and Today included, fades while it is held and, on Windows, more lightly while the pointer is over it. A baby card and a vaccine row do the same (`PressFeedback`), and return to normal when the finger lifts or drags off, or when a scroll takes the touch over. Only opacity changes, so both palettes keep their colors. The buttons inside a card work as before.
+
+Motion is short (about 80-420 ms; Cub's own animations run longer) and calm. It confirms the parent's own action or Cub's greeting, and nothing replays it when a list item is recycled or a page refreshes: a page that opens shows the end state at once.
+
+- On Windows a form fades and rises into place, and fades and sinks as it closes (`ModalGuard`). Android keeps its own slide.
+- The drawn switches slide their thumb (`SwitchThumb`).
+- A save that went through turns its Save or Update button into a ring with a check mark before the form closes (`SavedMark`, about 400 ms): the three forms and Cub's settings popup. A validation message, a failed save, "Not now" and "Remove record" never play it.
+- A vaccine's description opens and closes with the chevron turning; a second tap mid-motion reverses it.
+- Chat's thinking line has a small spinner beside it, the one thing that loops, while a reply is awaited.
+
+With the system's animations off (Windows "Animation effects", Android's animator duration scale), all of this, the toasts and Cub jump to the end state, and the spinner is not shown. The Save mark and the undo are not drawn then, and on Android a form closes without its slide.
+
+---
+
 ### Medical reference content
 
 Vaccine information is reference data for personal tracking, not medical advice.
@@ -493,6 +517,7 @@ What the app does today:
 - Page titles are headings (Level1) and section titles Level2; a label that only borrows the look sets HeadingLevel to None.
 - Cub, the tile emoji and the palette symbols are decorative and out of the accessibility tree.
 - Every toast is announced to the screen reader through ToastService.
+- The system's animation setting is followed on Windows and Android: with animations off, the app's motion and Cub jump to their end state and the thinking spinner is not shown.
 - Text contrast is 4.5:1 in both palettes: typed text uses `GuardianAngelText`; placeholders, secondary text and the unselected tab labels use `GuardianAngelMuted`. A disabled control may stay grey.
 
 ---

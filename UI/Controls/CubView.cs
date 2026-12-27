@@ -69,12 +69,18 @@ namespace GuardianAngel.UI.Controls
             double startSeconds = start / FramesPerSecond;
             double endSeconds = (start + length) / FramesPerSecond;
             var completion = new TaskCompletionSource();
+            double progress = 0;
 
-            new Animation(seconds => _lottie.Progress = TimeSpan.FromSeconds(seconds), startSeconds, endSeconds)
+            new Animation(value =>
+                {
+                    progress = value;
+                    _lottie.Progress = TimeSpan.FromSeconds(startSeconds + (endSeconds - startSeconds) * value);
+                })
                 .Commit(this, PlaybackHandle, rate: 16, length: (uint)(length / FramesPerSecond * 1000), easing: Easing.Linear,
-                    finished: (_, cancelled) =>
+                    finished: (_, _) =>
                     {
-                        if (!cancelled)
+                        //With system animations off MAUI reports a finished play as cancelled, so the progress reached decides
+                        if (progress >= 1)
                         {
                             _playing = null;
                         }

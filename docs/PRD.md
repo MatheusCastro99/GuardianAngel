@@ -122,7 +122,8 @@ GuardianAngel/
 │   │   ├── EfTrackerDbService.cs - EF Core + SQLite implementation of ITrackerDbService
 │   │   └── Migrations/ - Generated EF Core migrations and the model snapshot
 │   ├── Collections/
-│   │   └── RangeObservableCollection.cs - ObservableCollection that adds many items with one notification
+│   │   ├── RangeObservableCollection.cs - ObservableCollection that adds many items with one notification
+│   │   └── ObservableCollectionExtensions.cs - Updates a shown list with single-item changes matched by key, so it keeps its scroll position
 │   ├── Exceptions/
 │   │   ├── DbCommunicationException.cs - Raised when the local database can't be read or written
 │   │   ├── KeyStorageException.cs - Raised when the device's secure storage can't save or remove the user's key
@@ -149,12 +150,17 @@ GuardianAngel/
 │   │   ├── PaletteSwitchView.xaml(.cs) - Boy / girl palette switch
 │   │   ├── CubSettingsPopup.xaml(.cs) - Cub's settings popup: enter, replace or remove the user's API key, and pick Cub's style and reply length
 │   │   ├── ChatItemTemplateSelector.cs - Picks the chat's parent bubble, Cub bubble, thinking line or failure line
-│   │   └── KeyboardFocusRing.cs - Focus ring for keyboard users
+│   │   ├── KeyboardFocusRing.cs - Focus ring for keyboard users
+│   │   ├── PressFeedback.cs - Press and hover feedback for the tappable baby cards and vaccine rows
+│   │   ├── UndoMark.cs - The check, "x", pop drawn over a task's checkbox when it is unchecked
+│   │   ├── SwitchThumb.cs - Places a drawn switch's thumb and slides it when toggled
+│   │   └── SavedMark.cs - The ring and check mark a Save or Update button turns into before its form closes
 │   ├── Services/
 │   │   ├── ToastService.cs - Toast feedback for successful actions
 │   │   ├── AlertService.cs - Alerts for failures the user must acknowledge
 │   │   ├── PaletteService.cs - Applies the boy or girl palette and remembers the choice
-│   │   ├── ModalGuard.cs - Opens the add and edit forms one at a time, so a double tap can't stack two
+│   │   ├── ModalGuard.cs - Opens and closes the add and edit forms once, so a double tap can't stack two or close twice
+│   │   ├── SystemAnimations.cs - Reads whether the system's animations are on
 │   │   ├── WordFit.cs - Measures the widest word of a label or button, so a row can move things aside before a word breaks mid-word
 │   │   └── CrowdedGrid.cs - Stacks a two-cell form row when a cell is too wide for its half (large text)
 │   └── Converters/

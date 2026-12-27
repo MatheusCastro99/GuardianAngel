@@ -9,7 +9,7 @@
         SafeAreaEdges="All" keeps the form clear of the system bars and lifts the page for the keyboard (#194)-->
     <Grid RowDefinitions="*,Auto" SafeAreaEdges="All">
         <ScrollView>
-            <VerticalStackLayout Padding="20,20,20,0" Spacing="18">
+            <VerticalStackLayout Padding="20,20,20,0" Spacing="18" MaximumWidthRequest="760">
                 <VerticalStackLayout Spacing="4">
                     <Label x:Name="TaskTitleLabel" Text="Add care moment" Style="{StaticResource PageTitle}" HorizontalTextAlignment="Center" />
                     <Label Text="Keep the next step simple and clear." Style="{StaticResource CaptionText}" HorizontalTextAlignment="Center" />
@@ -99,7 +99,7 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12" Padding="20,12,20,20">
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12" Padding="20,12,20,20" MaximumWidthRequest="760">
             <Button Grid.Column="0" Text="Cancel" Style="{StaticResource SecondaryAction}" Clicked="OnCancelClicked" />
             <Button x:Name="TaskSaveButton" Grid.Column="1" Text="Save" Style="{StaticResource PrimaryAction}" Clicked="OnSaveClicked" />
         </Grid>

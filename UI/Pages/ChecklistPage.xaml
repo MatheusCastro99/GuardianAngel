@@ -19,7 +19,7 @@
     </ContentPage.Resources>
 
     <Grid RowDefinitions="*, Auto" Padding="20" RowSpacing="16">
-        <CollectionView Grid.Row="0" ItemsSource="{Binding TaskList}" SelectionMode="Single" MaximumWidthRequest="750" Margin="0,0,0,0">
+        <CollectionView x:Name="TaskCards" Grid.Row="0" ItemsSource="{Binding TaskList}" SelectionMode="None" MaximumWidthRequest="750" Margin="0,0,0,0">
             <!--The title block and the filters scroll with the list, so on a short screen the list can use the full height (#176). Add task stays pinned under it-->
             <CollectionView.Header>
                 <VerticalStackLayout Spacing="16" Padding="0,0,0,11">
@@ -76,17 +76,17 @@
                                             HorizontalOptions="Center"
                                             VerticalOptions="Center" />
 
-                                    <Ellipse InputTransparent="True"
+                                    <!--SwitchThumb places and slides it-->
+                                    <Ellipse x:Name="PendingFirstThumb"
+                                             InputTransparent="True"
                                              WidthRequest="14"
                                              HeightRequest="14"
                                              Fill="{DynamicResource GuardianAngelText}"
                                              HorizontalOptions="Center"
-                                             VerticalOptions="Center"
-                                             TranslationX="-8">
+                                             VerticalOptions="Center">
                                         <Ellipse.Triggers>
                                             <DataTrigger TargetType="Ellipse" Binding="{Binding Source={x:Reference PendingFirstSwitch}, Path=IsToggled}" Value="True">
                                                 <Setter Property="Fill" Value="{StaticResource White}" />
-                                                <Setter Property="TranslationX" Value="8" />
                                             </DataTrigger>
                                         </Ellipse.Triggers>
                                     </Ellipse>
@@ -137,17 +137,17 @@
                                             HorizontalOptions="Center"
                                             VerticalOptions="Center" />
 
-                                    <Ellipse InputTransparent="True"
+                                    <!--SwitchThumb places and slides it-->
+                                    <Ellipse x:Name="DateOrderThumb"
+                                             InputTransparent="True"
                                              WidthRequest="14"
                                              HeightRequest="14"
                                              Fill="{DynamicResource GuardianAngelText}"
                                              HorizontalOptions="Center"
-                                             VerticalOptions="Center"
-                                             TranslationX="-8">
+                                             VerticalOptions="Center">
                                         <Ellipse.Triggers>
                                             <DataTrigger TargetType="Ellipse" Binding="{Binding Source={x:Reference DateOrderSwitch}, Path=IsToggled}" Value="True">
                                                 <Setter Property="Fill" Value="{StaticResource White}" />
-                                                <Setter Property="TranslationX" Value="8" />
                                             </DataTrigger>
                                         </Ellipse.Triggers>
                                     </Ellipse>

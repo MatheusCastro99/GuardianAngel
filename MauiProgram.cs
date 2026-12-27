@@ -56,6 +56,7 @@ namespace GuardianAngel
             WinUI.WinUIDatePicker.Register();
             WinUI.WinUIWindowSize.Register(builder);
             WinUI.SingleInstance.Register(builder);
+            builder.Services.AddScoped<Microsoft.Maui.Animations.ITicker, WinUI.WinUITicker>(); //Follows the system's animation setting
 #endif
 
 #if ANDROID

@@ -16,7 +16,8 @@
 
     <Grid>
         <ScrollView>
-            <VerticalStackLayout Padding="20" Spacing="18">
+            <!--The width cap keeps the page readable on a very wide desktop window, as on ChatPage-->
+            <VerticalStackLayout Padding="20" Spacing="18" MaximumWidthRequest="760">
                 <Border BackgroundColor="{DynamicResource GuardianAngelSurface}" StrokeThickness="0" Padding="20" Margin="0,8,0,0">
                     <!--The palette switch sits at the top right, beside the greeting only, so the sentence below keeps the full width.
                         Windows keeps it on the tab row footer instead (ShellTabBarFooter). When a word of the greeting wouldn't fit beside the switch
@@ -111,7 +112,8 @@
                                             BackgroundColor="{DynamicResource GuardianAngelSurfaceAlt}"
                                             StrokeThickness="0"
                                             StrokeShape="RoundRectangle 22"
-                                            SemanticProperties.Hint="Opens this baby's profile">
+                                            SemanticProperties.Hint="Opens this baby's profile"
+                                            controls:PressFeedback.IsAttached="True">
                                         <Border.GestureRecognizers>
                                             <TapGestureRecognizer Tapped="OnBabyProfileTapped" />
                                         </Border.GestureRecognizers>

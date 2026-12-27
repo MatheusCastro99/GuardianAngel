@@ -54,8 +54,16 @@
 
             <controls:ChatItemTemplateSelector.PendingTemplate>
                 <DataTemplate x:DataType="controls:ChatItem">
-                    <Grid Padding="4,0,0,16">
-                        <Label Text="{Binding Text}" Style="{StaticResource BodyText}" HorizontalOptions="Start" />
+                    <!--The indicator only says that Cub is still working: the line carries the words, so it isn't read out. It shows
+                        once the page knows system animations are on (OnThinkingIndicatorLoaded)-->
+                    <Grid Padding="4,0,0,16" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <ActivityIndicator WidthRequest="16"
+                                           HeightRequest="16"
+                                           VerticalOptions="Center"
+                                           IsVisible="False"
+                                           AutomationProperties.IsInAccessibleTree="False"
+                                           Loaded="OnThinkingIndicatorLoaded" />
+                        <Label Grid.Column="1" Text="{Binding Text}" Style="{StaticResource BodyText}" HorizontalOptions="Start" />
                     </Grid>
                 </DataTemplate>
             </controls:ChatItemTemplateSelector.PendingTemplate>

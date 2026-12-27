@@ -2,6 +2,7 @@ using GuardianAngel.Core.Exceptions;
 using GuardianAngel.Core.Interfaces.Baby;
 using GuardianAngel.Core.Interfaces.TaskList;
 using GuardianAngel.Core.Models.TaskList;
+using GuardianAngel.UI.Controls;
 using GuardianAngel.UI.Services;
 using Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific;
 using System.Diagnostics;
@@ -123,7 +124,14 @@ public partial class AddTaskPage : ContentPage
 
     private async void OnCancelClicked(object? sender, EventArgs e) //Exits page without saving anything
     {
-        await Navigation.PopModalAsync();
+        await ModalGuard.CloseOnceAsync(this);
+    }
+
+    //Android's Back closes the form the same guarded way as Cancel
+    protected override bool OnBackButtonPressed()
+    {
+        _ = ModalGuard.CloseOnceAsync(this);
+        return true;
     }
 
     private async void OnSaveClicked(object? sender, EventArgs e)
@@ -157,6 +165,7 @@ public partial class AddTaskPage : ContentPage
         finally
         {
             TaskSaveButton.IsEnabled = true;
+            SavedMark.ClearIfOpen(TaskSaveButton, this);
         }
     }
 
@@ -191,7 +200,8 @@ public partial class AddTaskPage : ContentPage
         TaskModel newTask = BuildTaskFromForm();
         await _taskListService.AddAsync(newTask);
 
-        await Navigation.PopModalAsync(); //Closes AddTaskPage
+        await SavedMark.PlayOverAsync(TaskSaveButton);
+        await ModalGuard.CloseOnceAsync(this); //Closes AddTaskPage
         ToastService.Show(newTask is AppointmentModel ? ToastKind.AppointmentScheduled : ToastKind.TaskAdded);
     }
 
@@ -210,7 +220,8 @@ public partial class AddTaskPage : ContentPage
 
         await _taskListService.UpdateAsync(updatedTask); //Also covers task <-> appointment conversion, handled by the service as one update
 
-        await Navigation.PopModalAsync();
+        await SavedMark.PlayOverAsync(TaskSaveButton);
+        await ModalGuard.CloseOnceAsync(this);
 
         if (shouldBeAppointment != isCurrentlyAppointment) //Conversions keep their own toast
         {

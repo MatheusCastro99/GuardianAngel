@@ -2,6 +2,7 @@ using GuardianAngel.Core.Exceptions;
 using GuardianAngel.Core.Interfaces.Baby;
 using GuardianAngel.Core.Models.Baby;
 using GuardianAngel.Core.Services.Baby;
+using GuardianAngel.UI.Controls;
 using GuardianAngel.UI.Services;
 
 namespace GuardianAngel.UI.Pages;
@@ -107,11 +108,26 @@ public partial class AddBabyPage : ContentPage
 
     private async void OnCancelClicked(object? sender, EventArgs e)
     {
-        await Navigation.PopModalAsync();
+        await ModalGuard.CloseOnceAsync(this);
+    }
+
+    //Android's Back closes the form the same guarded way as Cancel
+    protected override bool OnBackButtonPressed()
+    {
+        _ = ModalGuard.CloseOnceAsync(this);
+        return true;
     }
 
     private async void OnSaveClicked(object? sender, EventArgs e)
     {
+#if WINDOWS
+        //Without this the disabled button hands focus to the name field, and the form scrolls to it
+        if (SaveButton.Handler?.PlatformView is Microsoft.UI.Xaml.FrameworkElement nativeSaveButton)
+        {
+            nativeSaveButton.AllowFocusWhenDisabled = true;
+        }
+#endif
+
         SaveButton.IsEnabled = false; //Blocks a second tap from saving twice while the save is in flight
 
         try
@@ -126,6 +142,7 @@ public partial class AddBabyPage : ContentPage
         finally
         {
             SaveButton.IsEnabled = true;
+            SavedMark.ClearIfOpen(SaveButton, this);
         }
     }
 
@@ -141,7 +158,8 @@ public partial class AddBabyPage : ContentPage
         if (_babyProfileOnEdit is null)
         {
             await _babyProfileService.AddAsync(validatedProfile);
-            await Navigation.PopModalAsync();
+            await SavedMark.PlayOverAsync(SaveButton);
+            await ModalGuard.CloseOnceAsync(this);
             ToastService.Show(ToastKind.BabyProfileCreated);
         }
         else
@@ -159,7 +177,8 @@ public partial class AddBabyPage : ContentPage
                 LastSleep = validatedProfile.LastSleep
             };
             await _babyProfileService.UpdateAsync(updatedProfile);
-            await Navigation.PopModalAsync();
+            await SavedMark.PlayOverAsync(SaveButton);
+            await ModalGuard.CloseOnceAsync(this);
             ToastService.Show(ToastKind.BabyProfileUpdated);
         }
     }
