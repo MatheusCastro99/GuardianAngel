@@ -78,7 +78,7 @@ public partial class ChecklistPage : ContentPage
             pendingFirstEnabled: e.Value,
             dateOrderEnabled: false);
 
-        RefreshTaskList();
+        ShowNewOrder();
     }
 
     public void IsDateOrderHandler(object? sender, ToggledEventArgs e)
@@ -92,7 +92,7 @@ public partial class ChecklistPage : ContentPage
             pendingFirstEnabled: false,
             dateOrderEnabled: e.Value);
 
-        RefreshTaskList();
+        ShowNewOrder();
     }
 
     //Method Bound to NewTask button on .xaml
@@ -330,6 +330,16 @@ public partial class ChecklistPage : ContentPage
 
         _selectedBabyFilterId = filterOptions[selectedOption];
         ChecklistBabyFilterButton.Text = selectedOption;
+        RefreshTaskList();
+    }
+
+    //For the two sort switches. When cards move one by one, Windows follows the card that was on top, which scrolls the switches
+    //out of view, so there the list is emptied first and starts again from the top
+    private void ShowNewOrder()
+    {
+#if WINDOWS
+        TaskList.Clear();
+#endif
         RefreshTaskList();
     }
 
