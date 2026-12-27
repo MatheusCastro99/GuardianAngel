@@ -7,7 +7,7 @@
              BackgroundColor="{DynamicResource GuardianAngelBackground}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="18">
+        <VerticalStackLayout Padding="20" Spacing="18" MaximumWidthRequest="760">
             <VerticalStackLayout Spacing="4">
                 <!--Vaccine names can be long, so the title wraps instead of truncating-->
                 <Label x:Name="VaccineNameLabel" Style="{StaticResource PageTitle}" HorizontalTextAlignment="Center" />

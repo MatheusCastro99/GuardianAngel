@@ -7,7 +7,7 @@
              BackgroundColor="{DynamicResource GuardianAngelBackground}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="18">
+        <VerticalStackLayout Padding="20" Spacing="18" MaximumWidthRequest="760">
             <VerticalStackLayout Spacing="4">
                 <Label x:Name="HeaderTitleLabel" Text="Add baby profile" Style="{StaticResource PageTitle}" HorizontalTextAlignment="Center" />
                 <Label Text="Keep the details you need in one calm, caring place." Style="{StaticResource CaptionText}" HorizontalTextAlignment="Center" />

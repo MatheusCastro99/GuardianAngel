@@ -14,6 +14,7 @@ public partial class BabyProfilePage : ContentPage
     private readonly IVaccineCatalog _vaccineCatalog;
     private readonly IVaccineService _vaccineService;
     private readonly Guid _babyId;
+    private bool _hasAppeared;
 
     public BabyProfilePage(IBabyProfileService babyProfileService, IVaccineCatalog vaccineCatalog, IVaccineService vaccineService, Guid babyId)
     {
@@ -44,7 +45,13 @@ public partial class BabyProfilePage : ContentPage
         base.OnAppearing();
 
         ShowCurrentProfile();
-        ShowVaccineStatus();
+
+        if (_hasAppeared) //The constructor has just filled the rows for the first appearing
+        {
+            ShowVaccineStatus();
+        }
+
+        _hasAppeared = true;
     }
 
     //Found by Id every time (ADR-007): saving an edit replaces the cached instance, so a held reference would go stale
@@ -201,7 +208,7 @@ public partial class BabyProfilePage : ContentPage
         return rows;
     }
 
-    //Shows or hides this row's description. The open state lives in the row only, and ShowVaccineStatus collapses every row on each appearing
+    //Shows or hides this row's description. The open state lives in the row only, and every row is collapsed again on each appearing
     private void OnVaccineDetailsClicked(object? sender, EventArgs e)
     {
         if (sender is not ImageButton { Parent: Grid row })

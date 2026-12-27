@@ -190,6 +190,8 @@ Favor:
 
 The app should use generous whitespace to create clarity and calm.
 
+On a wide window the content stays in a centred column: Home, Baby Profile, the three forms (Add task's Cancel and Save row too) and Chat are at most 760 wide, and the Checklist's list 750.
+
 Avoid:
 
 - Cramped lists
@@ -213,7 +215,7 @@ Should answer:
 
 The dashboard should feel supportive and informative, not overloaded.
 
-The greeting is the card's headline and follows the hour: "Good morning" (05:00–11:59), "Good afternoon" (12:00–17:59) or "Good evening" (18:00–04:59). On Android the greeting card carries the boy / girl palette switch at its top right, beside the greeting, and when a word of the greeting would not fit beside it (large text) the greeting takes its own full-width row under the switch; on Windows the switch stays on the tab row. The dashboard refreshes when it appears and when the app comes back from the background, so the greeting, the week count, the ages and the vaccine tags are never stale.
+The greeting is the card's headline and follows the hour: "Good morning" (05:00–11:59), "Good afternoon" (12:00–17:59) or "Good evening" (18:00–04:59). On Android the greeting card carries the boy / girl palette switch at its top right, beside the greeting, and when a word of the greeting would not fit beside it (large text) the greeting takes its own full-width row under the switch; on Windows the switch stays on the tab row. The dashboard refreshes when it appears and when the app comes back from the background, so the greeting, the week count, the ages and the vaccine tags are never stale. The baby list itself is redrawn only when the day has changed since it was drawn, so it doesn't blink on return.
 
 The greeting wraps instead of truncating, so it is never cut off on a phone. The three stat tiles read Week, Tasks and Babies over one short line: "Nothing planned" or "{n} planned", "None yet" or "{n} done", "None yet", "1 baby" or "{n} babies". The tiles sit side by side; when a title would not fit its column (a narrow phone or large text) they become three full-width rows, emoji on the left. Android is locked to portrait: the lock is set on the app's only Android activity, so it covers the whole app on every Android device, and a landscape phone would leave too little height for the lists and forms (#176). One exception: Android 16 ignores the lock on large screens (sw600dp and up) for apps that target API 36.
 

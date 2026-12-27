@@ -95,7 +95,7 @@
     <!--AddBabyPage and AddVaccineRecordPage show their toasts after closing, which land here, so this page hosts its own ToastView-->
     <Grid>
         <ScrollView>
-            <VerticalStackLayout Padding="20" Spacing="18">
+            <VerticalStackLayout Padding="20" Spacing="18" MaximumWidthRequest="760">
                 <Border BackgroundColor="{DynamicResource GuardianAngelSurface}" StrokeThickness="0" Padding="20">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <VerticalStackLayout Spacing="6">
