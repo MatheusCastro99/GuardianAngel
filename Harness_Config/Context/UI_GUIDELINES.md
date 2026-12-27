@@ -313,7 +313,7 @@ When Cub can't answer, one neutral line takes the thinking line's place: "Cub co
 
 Settings live behind the gear in a small popup. A saved key is never shown again: only a "Key safely stored" line remains. A mistyped key gets a calm inline hint, not an alert. Replace and Remove ask first. Under the key, "Conversation style" (Supportive, Neutral, Direct) and "Reply length" (Short, Balanced, Detailed) are radio buttons, saved the moment one is picked; they wrap on a narrow phone. The circles are drawn in the palette (a PrimaryDark dot and ring when picked, a GuardianAngelMuted ring when not), so the dot, not only the color, shows the choice.
 
-Every key save, a replace included, first shows a neutral confirm, "Before Cub can chat", that lists what goes to Anthropic: the messages in the chat and, if a baby is picked, their name, sex, age, height, weight and vaccines. It also says feeds and sleeps are never sent, that Anthropic bills the key for each message (Cub's reply and a quick check of it), and that the chat isn't kept. "Save key" stores the key; "Not now" stores nothing and leaves the popup as it was. Like the failure line, it is in the app's voice, not Cub's (ADR-013).
+Every key save, a replace included, first shows a neutral confirm, "Before Cub can chat", that lists what goes to Anthropic: the messages in the chat and, if a baby is picked, their name, sex, age, height, weight and vaccines. It also says feeds and sleeps are never sent, that Anthropic bills the key for each message (Cub's reply and a quick check of it), and that the chat isn't kept. "Save key" stores the key: the key leaves the entry at once, the Save button turns into the ring and check mark, and the popup closes. "Not now" stores nothing and leaves the popup as it was. Like the failure line, it is in the app's voice, not Cub's (ADR-013).
 
 ---
 
@@ -331,6 +331,8 @@ The add/edit flow should be direct, streamlined, and supportive.
 Each modal opens with a compact header: the title (`PageTitle`) and one encouraging caption (`CaptionText`) on the page background, with no card, scrolling away with the form. Modals keep clear of the system bars (`SafeAreaEdges`), so scrolled content stops below the status bar and above the navigation bar.
 
 Add task pins Cancel and Save under the scrolling form, so they are in view when it opens and above the keyboard (the page resizes for the keyboard on Android). A date field fills its whole border, so a tap on the field (outside its thin padding) opens the date dialog. Name and task text start with a capital letter on the keyboard.
+
+When a save goes through, the Save or Update button narrows into a round PrimaryDark ring, a check mark is drawn inside, and the form closes; the toast follows. The button takes no second tap meanwhile, and Cancel or Back still close the form once. With system animations off the form closes at once.
 
 A date field always holds a date: on Windows, clicking the selected day again keeps it (`WinUIDatePicker`). A form saved with a date missing, or an appointment with a time missing, shows an alert and keeps what was entered.
 
@@ -438,6 +440,7 @@ Motion is short (about 80-420 ms; Cub's own animations run longer) and calm. It 
 
 - On Windows a form fades and rises into place, and fades and sinks as it closes (`ModalGuard`). Android keeps its own slide.
 - The drawn switches slide their thumb (`SwitchThumb`).
+- A save that went through turns its Save or Update button into a ring with a check mark before the form closes (`SavedMark`, about 400 ms): the three forms and Cub's settings popup. A validation message, a failed save, "Not now" and "Remove record" never play it.
 - A vaccine's description opens and closes with the chevron turning; a second tap mid-motion reverses it.
 - Chat's thinking line has a small spinner beside it, the one thing that loops, while a reply is awaited.
 

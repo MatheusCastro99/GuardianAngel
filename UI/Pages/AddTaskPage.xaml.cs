@@ -2,6 +2,7 @@ using GuardianAngel.Core.Exceptions;
 using GuardianAngel.Core.Interfaces.Baby;
 using GuardianAngel.Core.Interfaces.TaskList;
 using GuardianAngel.Core.Models.TaskList;
+using GuardianAngel.UI.Controls;
 using GuardianAngel.UI.Services;
 using Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific;
 using System.Diagnostics;
@@ -164,6 +165,7 @@ public partial class AddTaskPage : ContentPage
         finally
         {
             TaskSaveButton.IsEnabled = true;
+            SavedMark.ClearIfOpen(TaskSaveButton, this);
         }
     }
 
@@ -198,6 +200,7 @@ public partial class AddTaskPage : ContentPage
         TaskModel newTask = BuildTaskFromForm();
         await _taskListService.AddAsync(newTask);
 
+        await SavedMark.PlayOverAsync(TaskSaveButton);
         await ModalGuard.CloseOnceAsync(this); //Closes AddTaskPage
         ToastService.Show(newTask is AppointmentModel ? ToastKind.AppointmentScheduled : ToastKind.TaskAdded);
     }
@@ -217,6 +220,7 @@ public partial class AddTaskPage : ContentPage
 
         await _taskListService.UpdateAsync(updatedTask); //Also covers task <-> appointment conversion, handled by the service as one update
 
+        await SavedMark.PlayOverAsync(TaskSaveButton);
         await ModalGuard.CloseOnceAsync(this);
 
         if (shouldBeAppointment != isCurrentlyAppointment) //Conversions keep their own toast

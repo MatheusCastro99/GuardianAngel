@@ -49,12 +49,14 @@
                        Style="{StaticResource BodyText}" />
 
                 <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Start">
-                    <Button x:Name="SaveButton"
-                            Text="Save"
-                            Style="{StaticResource PrimaryAction}"
-                            Margin="0,0,10,0"
-                            IsEnabled="False"
-                            Clicked="OnSaveClicked" />
+                    <!--One cell, so the saved mark can be drawn over the button-->
+                    <Grid Margin="0,0,10,0">
+                        <Button x:Name="SaveButton"
+                                Text="Save"
+                                Style="{StaticResource PrimaryAction}"
+                                IsEnabled="False"
+                                Clicked="OnSaveClicked" />
+                    </Grid>
                     <Button x:Name="CancelReplaceButton"
                             Text="Cancel"
                             Style="{StaticResource SecondaryAction}"

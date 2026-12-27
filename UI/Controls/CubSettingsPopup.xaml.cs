@@ -116,6 +116,7 @@ namespace GuardianAngel.UI.Controls
             }
 
             _isBusy = true;
+            bool isStored = false;
 
             try
             {
@@ -127,6 +128,7 @@ namespace GuardianAngel.UI.Controls
                 }
 
                 await _apiKeyStore.SaveKeyAsync(key);
+                isStored = true;
             }
             catch (KeyStorageException) //Nothing was stored, so a key saved earlier is still the one in place
             {
@@ -135,11 +137,18 @@ namespace GuardianAngel.UI.Controls
             }
             finally
             {
-                _isBusy = false;
+                if (!isStored)
+                {
+                    _isBusy = false;
+                }
             }
 
             KeyEntry.Text = string.Empty; //The key leaves the screen the moment it is stored
+
+            //Still busy until the popup has closed, so nothing else starts while the mark plays
+            await SavedMark.PlayOverAsync(SaveButton);
             await CloseQuietlyAsync();
+            _isBusy = false;
             ToastService.Show(ToastKind.ApiKeySaved);
         }
 

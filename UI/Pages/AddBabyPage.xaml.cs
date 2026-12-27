@@ -2,6 +2,7 @@ using GuardianAngel.Core.Exceptions;
 using GuardianAngel.Core.Interfaces.Baby;
 using GuardianAngel.Core.Models.Baby;
 using GuardianAngel.Core.Services.Baby;
+using GuardianAngel.UI.Controls;
 using GuardianAngel.UI.Services;
 
 namespace GuardianAngel.UI.Pages;
@@ -133,6 +134,7 @@ public partial class AddBabyPage : ContentPage
         finally
         {
             SaveButton.IsEnabled = true;
+            SavedMark.ClearIfOpen(SaveButton, this);
         }
     }
 
@@ -148,6 +150,7 @@ public partial class AddBabyPage : ContentPage
         if (_babyProfileOnEdit is null)
         {
             await _babyProfileService.AddAsync(validatedProfile);
+            await SavedMark.PlayOverAsync(SaveButton);
             await ModalGuard.CloseOnceAsync(this);
             ToastService.Show(ToastKind.BabyProfileCreated);
         }
@@ -166,6 +169,7 @@ public partial class AddBabyPage : ContentPage
                 LastSleep = validatedProfile.LastSleep
             };
             await _babyProfileService.UpdateAsync(updatedProfile);
+            await SavedMark.PlayOverAsync(SaveButton);
             await ModalGuard.CloseOnceAsync(this);
             ToastService.Show(ToastKind.BabyProfileUpdated);
         }

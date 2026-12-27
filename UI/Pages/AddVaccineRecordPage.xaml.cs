@@ -1,6 +1,7 @@
 using GuardianAngel.Core.Exceptions;
 using GuardianAngel.Core.Interfaces.Vaccine;
 using GuardianAngel.Core.Models.Vaccine;
+using GuardianAngel.UI.Controls;
 using GuardianAngel.UI.Services;
 
 namespace GuardianAngel.UI.Pages;
@@ -190,6 +191,7 @@ public partial class AddVaccineRecordPage : ContentPage
         finally
         {
             SaveButton.IsEnabled = true;
+            SavedMark.ClearIfOpen(SaveButton, this);
         }
     }
 
@@ -208,12 +210,14 @@ public partial class AddVaccineRecordPage : ContentPage
         if (_recordOnEdit is null)
         {
             await _vaccineService.AddAsync(validatedRecord);
+            await SavedMark.PlayOverAsync(SaveButton);
             await ModalGuard.CloseOnceAsync(this);
             ToastService.Show(justCompleted ? ToastKind.VaccineRecordCompleted : ToastKind.VaccineRecordAdded);
         }
         else
         {
             await _vaccineService.UpdateAsync(validatedRecord);
+            await SavedMark.PlayOverAsync(SaveButton);
             await ModalGuard.CloseOnceAsync(this);
             ToastService.Show(justCompleted ? ToastKind.VaccineRecordCompleted : ToastKind.VaccineRecordUpdated);
         }
