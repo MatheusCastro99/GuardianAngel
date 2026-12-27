@@ -135,6 +135,7 @@ UI/Controls/
 - PaletteSwitchView
 - CubView.cs
 - KeyboardFocusRing.cs
+- PressFeedback.cs
 
 UI/Services/
 

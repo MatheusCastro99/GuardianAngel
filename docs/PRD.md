@@ -149,7 +149,8 @@ GuardianAngel/
 │   │   ├── PaletteSwitchView.xaml(.cs) - Boy / girl palette switch
 │   │   ├── CubSettingsPopup.xaml(.cs) - Cub's settings popup: enter, replace or remove the user's API key, and pick Cub's style and reply length
 │   │   ├── ChatItemTemplateSelector.cs - Picks the chat's parent bubble, Cub bubble, thinking line or failure line
-│   │   └── KeyboardFocusRing.cs - Focus ring for keyboard users
+│   │   ├── KeyboardFocusRing.cs - Focus ring for keyboard users
+│   │   └── PressFeedback.cs - Press and hover feedback for the tappable baby cards and vaccine rows
 │   ├── Services/
 │   │   ├── ToastService.cs - Toast feedback for successful actions
 │   │   ├── AlertService.cs - Alerts for failures the user must acknowledge

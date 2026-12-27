@@ -14,7 +14,7 @@
             <DataTemplate x:Key="VaccineRowTemplate">
                 <!--Tapping a vaccine opens its record editor, same as tapping a baby card on MainPage-->
                 <Border Padding="16" BackgroundColor="{DynamicResource GuardianAngelSurfaceAlt}" StrokeThickness="0" StrokeShape="RoundRectangle 22"
-                        SemanticProperties.Hint="Opens this vaccine's record">
+                        SemanticProperties.Hint="Opens this vaccine's record" controls:PressFeedback.IsAttached="True">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnVaccineTapped" />
                     </Border.GestureRecognizers>

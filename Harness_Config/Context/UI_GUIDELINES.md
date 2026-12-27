@@ -424,6 +424,12 @@ Avoid:
 
 ---
 
+### Motion and press feedback
+
+Everything that can be tapped answers the touch. A button or icon button, the Calendar's arrows and Today included, fades while it is held and, on Windows, more lightly while the pointer is over it. A baby card and a vaccine row do the same (`PressFeedback`), and return to normal when the finger lifts or drags off, or when a scroll takes the touch over. Only opacity changes, so both palettes keep their colors. The buttons inside a card work as before.
+
+---
+
 ### Medical reference content
 
 Vaccine information is reference data for personal tracking, not medical advice.

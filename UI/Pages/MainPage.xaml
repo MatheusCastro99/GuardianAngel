@@ -111,7 +111,8 @@
                                             BackgroundColor="{DynamicResource GuardianAngelSurfaceAlt}"
                                             StrokeThickness="0"
                                             StrokeShape="RoundRectangle 22"
-                                            SemanticProperties.Hint="Opens this baby's profile">
+                                            SemanticProperties.Hint="Opens this baby's profile"
+                                            controls:PressFeedback.IsAttached="True">
                                         <Border.GestureRecognizers>
                                             <TapGestureRecognizer Tapped="OnBabyProfileTapped" />
                                         </Border.GestureRecognizers>
