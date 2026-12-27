@@ -145,6 +145,8 @@ public partial class ChecklistPage : ContentPage
     {
         if (sender is Grid row)
         {
+            UndoMark.Clear(row); //A recycled card must not carry another task's mark
+
             if (row.Width <= 0)
             {
                 PlaceNewTaskRow(row);
@@ -235,12 +237,27 @@ public partial class ChecklistPage : ContentPage
 
     //Persists completion through the service and shows companion-themed toast feedback when a task is completed.
     //The binding is OneWay, so the model only changes through the service. This event also fires when a row is
-    //rendered; the model already matches the checkbox then, so only a real user tap gets past the first check.
+    //rendered; the model already matches the checkbox then, so only a real user tap gets past the check on it.
     private async void OnTaskCompletedChanged(object? sender, CheckedChangedEventArgs e)
     {
-        if (sender is not CheckBox { BindingContext: TaskModel task } checkBox || task.IsCompleted == e.Value)
+        if (sender is not CheckBox { BindingContext: TaskModel task } checkBox)
         {
             return;
+        }
+
+        if (checkBox.Parent is Grid row)
+        {
+            UndoMark.Clear(row); //A new value, from a tap or from a reset, ends a mark still playing
+        }
+
+        if (task.IsCompleted == e.Value)
+        {
+            return;
+        }
+
+        if (!e.Value)
+        {
+            UndoMark.PlayOver(checkBox); //Runs beside the save; only a real tap gets here, so nothing else replays it
         }
 
         try
@@ -250,7 +267,7 @@ public partial class ChecklistPage : ContentPage
         catch (DbCommunicationException)
         {
             //The model never changed, so clearing the tap's value makes the checkbox fall back to its binding, which is the
-            //stored state. The CheckedChanged it raises stops at the check above. Reset before the alert, so the corrected
+            //stored state. The CheckedChanged it raises removes the undo mark and stops at the check above. Reset before the alert, so the corrected
             //state is already visible behind it. Never assign IsChecked here: a value set from code outranks the OneWay
             //binding for good, and the recycled checkbox would then show the wrong state for other tasks.
             checkBox.ClearValue(CheckBox.IsCheckedProperty);

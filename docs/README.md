@@ -283,7 +283,8 @@ GuardianAngel/
 │   │   ├── PaletteSwitchView.xaml(.cs)
 │   │   ├── CubView.cs
 │   │   ├── KeyboardFocusRing.cs
-│   │   └── PressFeedback.cs
+│   │   ├── PressFeedback.cs
+│   │   └── UndoMark.cs
 │   │
 │   ├── Services/
 │   │   ├── ToastService.cs
