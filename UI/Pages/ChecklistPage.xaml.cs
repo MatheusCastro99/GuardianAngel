@@ -264,15 +264,12 @@ public partial class ChecklistPage : ContentPage
             return;
         }
 
-        if (checkBox.Parent is Grid row)
-        {
-            UndoMark.Clear(row); //A new value, from a tap or from a reset, ends a mark still playing
-        }
-
         if (task.IsCompleted == e.Value)
         {
             return;
         }
+
+        ClearUndoMark(checkBox); //A new tap ends a mark still playing
 
         UndoMark? undoMark = e.Value ? null : UndoMark.Cover(checkBox); //Only a real tap gets here, so nothing else replays it
 
@@ -288,9 +285,10 @@ public partial class ChecklistPage : ContentPage
         catch (DbCommunicationException)
         {
             //The model never changed, so clearing the tap's value makes the checkbox fall back to its binding, which is the
-            //stored state. The CheckedChanged it raises removes the undo mark and stops at the check above. Reset before the alert, so the corrected
+            //stored state. The CheckedChanged it raises stops at the check above. Reset before the alert, so the corrected
             //state is already visible behind it. Never assign IsChecked here: a value set from code outranks the OneWay
             //binding for good, and the recycled checkbox would then show the wrong state for other tasks.
+            ClearUndoMark(checkBox);
             checkBox.ClearValue(CheckBox.IsCheckedProperty);
             await AlertService.ShowWriteFailedAsync(this, "Couldn't update this task", "The checkbox is back to how it was. Please try again in a moment.");
             return;
@@ -304,6 +302,16 @@ public partial class ChecklistPage : ContentPage
         if (e.Value)
         {
             ToastService.Show(ToastKind.TaskCompleted);
+        }
+    }
+
+    //Never while the card is being bound to another task: MAUI is walking the row's children then, and removing one stops it
+    //halfway, so the buttons after it keep the old task. OnTaskRowBindingContextChanged clears the mark once they are all bound
+    private static void ClearUndoMark(CheckBox checkBox)
+    {
+        if (checkBox.Parent is Grid row)
+        {
+            UndoMark.Clear(row);
         }
     }
 
