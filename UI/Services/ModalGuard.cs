@@ -7,6 +7,10 @@ namespace GuardianAngel.UI.Services
         private static bool _isPushing;
         private static bool _isClosing;
 
+        private const double Rise = 16; //How far below its place a form starts and ends
+        private const uint ShowLength = 160;
+        private const uint HideLength = 120;
+
         //Builds and pushes the form, unless one is already opening or open. The factory runs only when the form really opens.
         //The flag covers the push while it's in flight; the stack check covers a late second request after it landed
         public static async Task PushOnceAsync(INavigation navigation, Func<Page> createPage)
@@ -17,14 +21,29 @@ namespace GuardianAngel.UI.Services
             }
 
             _isPushing = true;
+            View? content;
 
             try
             {
-                await navigation.PushModalAsync(createPage());
+                Page form = createPage();
+                content = MovingContent(form);
+
+                if (content is not null)
+                {
+                    content.Opacity = 0;
+                    content.TranslationY = Rise;
+                }
+
+                await navigation.PushModalAsync(form);
             }
             finally
             {
                 _isPushing = false;
+            }
+
+            if (content is not null)
+            {
+                await ShowAsync(content);
             }
         }
 
@@ -43,11 +62,38 @@ namespace GuardianAngel.UI.Services
 
             try
             {
+                if (MovingContent(form) is View content)
+                {
+                    await Task.WhenAll(
+                        content.FadeToAsync(0, HideLength, Easing.CubicIn),
+                        content.TranslateToAsync(0, Rise, HideLength, Easing.CubicIn));
+                }
+
                 await form.Navigation.PopModalAsync();
             }
             finally
             {
                 _isClosing = false;
+            }
+        }
+
+        //Windows shows and removes a modal with no motion (MAUI ignores "animated" there), so the form's content fades and
+        //rises by itself. Android keeps its own slide
+        private static View? MovingContent(Page form) => OperatingSystem.IsWindows() ? (form as ContentPage)?.Content : null;
+
+        //The form must end up visible whatever happens to the animation, which a close started meanwhile would cancel
+        private static async Task ShowAsync(View content)
+        {
+            try
+            {
+                await Task.WhenAll(
+                    content.FadeToAsync(1, ShowLength, Easing.CubicOut),
+                    content.TranslateToAsync(0, 0, ShowLength, Easing.CubicOut));
+            }
+            finally
+            {
+                content.Opacity = 1;
+                content.TranslationY = 0;
             }
         }
     }

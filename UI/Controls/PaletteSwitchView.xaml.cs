@@ -19,6 +19,7 @@ namespace GuardianAngel.UI.Controls
             PaletteToggle.Toggled += OnPaletteToggled;
 
             KeyboardFocusRing.Attach(PaletteToggle, FocusRing);
+            SwitchThumb.Attach(PaletteToggle, PaletteThumb);
         }
 
         private void OnPaletteToggled(object? sender, ToggledEventArgs e)

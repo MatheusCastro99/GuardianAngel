@@ -138,6 +138,7 @@ UI/Controls/
 - KeyboardFocusRing.cs
 - PressFeedback.cs
 - UndoMark.cs
+- SwitchThumb.cs
 
 UI/Services/
 

@@ -76,17 +76,17 @@
                                             HorizontalOptions="Center"
                                             VerticalOptions="Center" />
 
-                                    <Ellipse InputTransparent="True"
+                                    <!--SwitchThumb places and slides it-->
+                                    <Ellipse x:Name="PendingFirstThumb"
+                                             InputTransparent="True"
                                              WidthRequest="14"
                                              HeightRequest="14"
                                              Fill="{DynamicResource GuardianAngelText}"
                                              HorizontalOptions="Center"
-                                             VerticalOptions="Center"
-                                             TranslationX="-8">
+                                             VerticalOptions="Center">
                                         <Ellipse.Triggers>
                                             <DataTrigger TargetType="Ellipse" Binding="{Binding Source={x:Reference PendingFirstSwitch}, Path=IsToggled}" Value="True">
                                                 <Setter Property="Fill" Value="{StaticResource White}" />
-                                                <Setter Property="TranslationX" Value="8" />
                                             </DataTrigger>
                                         </Ellipse.Triggers>
                                     </Ellipse>
@@ -137,17 +137,17 @@
                                             HorizontalOptions="Center"
                                             VerticalOptions="Center" />
 
-                                    <Ellipse InputTransparent="True"
+                                    <!--SwitchThumb places and slides it-->
+                                    <Ellipse x:Name="DateOrderThumb"
+                                             InputTransparent="True"
                                              WidthRequest="14"
                                              HeightRequest="14"
                                              Fill="{DynamicResource GuardianAngelText}"
                                              HorizontalOptions="Center"
-                                             VerticalOptions="Center"
-                                             TranslationX="-8">
+                                             VerticalOptions="Center">
                                         <Ellipse.Triggers>
                                             <DataTrigger TargetType="Ellipse" Binding="{Binding Source={x:Reference DateOrderSwitch}, Path=IsToggled}" Value="True">
                                                 <Setter Property="Fill" Value="{StaticResource White}" />
-                                                <Setter Property="TranslationX" Value="8" />
                                             </DataTrigger>
                                         </Ellipse.Triggers>
                                     </Ellipse>

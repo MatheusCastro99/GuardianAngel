@@ -81,6 +81,7 @@ For each check, confirm it with evidence from the code (`file:line`), not from m
 - **Never set a bound property from code** (for example, `checkBox.IsChecked = ...`); if a UI reset is required, use `ClearValue` so the binding remains authoritative.
 - Converting a task into an appointment or back replaces the instance, so a reference-based caller breaks silently (see ADR-007).
 - An async service method called without `await` from an event handler loses its exceptions.
+- Close a form through `ModalGuard.CloseOnceAsync`, never `PopModalAsync`: a second pop crashes Android.
 
 <!-- Local skill copy updated for #26 database-first write behavior and the new bound-property regression trap. -->
 

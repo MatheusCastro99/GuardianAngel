@@ -152,7 +152,8 @@ GuardianAngel/
 │   │   ├── ChatItemTemplateSelector.cs - Picks the chat's parent bubble, Cub bubble, thinking line or failure line
 │   │   ├── KeyboardFocusRing.cs - Focus ring for keyboard users
 │   │   ├── PressFeedback.cs - Press and hover feedback for the tappable baby cards and vaccine rows
-│   │   └── UndoMark.cs - The check, "x", pop drawn over a task's checkbox when it is unchecked
+│   │   ├── UndoMark.cs - The check, "x", pop drawn over a task's checkbox when it is unchecked
+│   │   └── SwitchThumb.cs - Places a drawn switch's thumb and slides it when toggled
 │   ├── Services/
 │   │   ├── ToastService.cs - Toast feedback for successful actions
 │   │   ├── AlertService.cs - Alerts for failures the user must acknowledge

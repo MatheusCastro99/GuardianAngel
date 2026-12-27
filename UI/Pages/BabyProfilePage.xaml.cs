@@ -16,6 +16,13 @@ public partial class BabyProfilePage : ContentPage
     private readonly Guid _babyId;
     private bool _hasAppeared;
 
+    private const string DetailsAnimationName = "VaccineDetails";
+    private const uint DetailsLength = 150;
+
+    //What a vaccine row shows or is moving towards: a closing description is still visible until it gets there
+    private static readonly BindableProperty IsRowOpenProperty =
+        BindableProperty.CreateAttached("IsRowOpen", typeof(bool), typeof(BabyProfilePage), false);
+
     public BabyProfilePage(IBabyProfileService babyProfileService, IVaccineCatalog vaccineCatalog, IVaccineService vaccineService, Guid babyId)
     {
         InitializeComponent();
@@ -216,13 +223,12 @@ public partial class BabyProfilePage : ContentPage
             return;
         }
 
-        Label description = row.Children.OfType<VerticalStackLayout>().First().Children.OfType<Label>().First(x => x.ClassId == "Description");
-
-        SetVaccineRowOpen(row, !description.IsVisible);
+        SetVaccineRowOpen(row, !(bool)row.GetValue(IsRowOpenProperty), animate: true);
     }
 
-    //The one place a row's open state is drawn: the description, the chevron's turn and its screen-reader label
-    private static void SetVaccineRowOpen(Grid row, bool open)
+    //The one place a row's open state is drawn: the description, the chevron's turn and its screen-reader label. It moves only
+    //when the parent asked (animate); a page that opens or refreshes shows the end state at once
+    private static void SetVaccineRowOpen(Grid row, bool open, bool animate = false)
     {
         if (row.BindingContext is not VaccineRow vaccineRow)
         {
@@ -232,9 +238,56 @@ public partial class BabyProfilePage : ContentPage
         ImageButton chevron = row.Children.OfType<ImageButton>().First(x => x.ClassId == "Chevron");
         Label description = row.Children.OfType<VerticalStackLayout>().First().Children.OfType<Label>().First(x => x.ClassId == "Description");
 
-        description.IsVisible = open;
-        chevron.Rotation = open ? 180 : 0;
+        row.SetValue(IsRowOpenProperty, open);
         SemanticProperties.SetDescription(chevron, open ? $"Hide about {vaccineRow.Name}" : $"Show about {vaccineRow.Name}");
+
+        description.AbortAnimation(DetailsAnimationName); //A second tap turns the motion round from where it is
+
+        if (animate)
+        {
+            MoveVaccineDetails(description, chevron, open);
+        }
+        else
+        {
+            RestVaccineDetails(description, chevron, open);
+        }
+    }
+
+    //The description's height and opacity and the chevron's turn move together, from wherever they are now
+    private static void MoveVaccineDetails(Label description, ImageButton chevron, bool open)
+    {
+        double fromHeight = !description.IsVisible ? 0
+            : description.HeightRequest >= 0 ? description.HeightRequest : description.Height;
+        double fromOpacity = description.IsVisible ? description.Opacity : 0;
+
+        description.HeightRequest = -1; //So the measure below is the description's own height
+        description.IsVisible = true;
+
+        double width = (description.Parent as VisualElement)?.Width ?? 0;
+        double fullHeight = description.Measure(width > 0 ? width : double.PositiveInfinity, double.PositiveInfinity).Height;
+
+        description.HeightRequest = fromHeight;
+        description.Opacity = fromOpacity;
+
+        var motion = new Animation();
+        motion.Add(0, 1, new Animation(value => description.HeightRequest = value, fromHeight, open ? fullHeight : 0));
+        motion.Add(0, 1, new Animation(value => description.Opacity = value, fromOpacity, open ? 1 : 0));
+        motion.Add(0, 1, new Animation(value => chevron.Rotation = value, chevron.Rotation, open ? 180 : 0));
+        motion.Commit(description, DetailsAnimationName, length: DetailsLength, easing: Easing.CubicOut, finished: (_, cancelled) =>
+        {
+            if (!cancelled)
+            {
+                RestVaccineDetails(description, chevron, open);
+            }
+        });
+    }
+
+    private static void RestVaccineDetails(Label description, ImageButton chevron, bool open)
+    {
+        description.IsVisible = open;
+        description.HeightRequest = -1;
+        description.Opacity = 1;
+        chevron.Rotation = open ? 180 : 0;
     }
 
     private async void OnVaccineTapped(object? sender, TappedEventArgs e) => await OpenVaccineRecordAsync(sender);

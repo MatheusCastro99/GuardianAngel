@@ -307,7 +307,7 @@ Should answer:
 
 With no key saved, the page shows a gentle setup state, never an error. The chat looks like the rest of the app (cards, Cub, warm copy), not an AI console.
 
-Cub's card reads "Cub – is talking about: [picker]" over its tagline, "Here for everyday tips and a kind word." The picker offers "General advice" (the default) or one baby by name, and its screen-reader hint is "Which baby Cub can know about" (a Hint, never a Description, on a picker). It sits in the same field box as the pickers on AddBabyPage (GuardianAngelSurfaceAlt fill, GuardianAngelBorder stroke, RoundRectangle 12, at least 48 high) with its text in GuardianAngelText. When that first line doesn't fit (a phone), the box moves onto its own line under it, and a name longer than the line is cut short inside the box instead of running past the card. With large text, when the picker box alone is wider than the space beside Cub and the gear, the whole line moves under them across the card. The page scrolls when the card, the message box and the disclaimer together are taller than the screen. Without a key there is nothing to pick, so the first line is just "Cub". The parent's messages are on the right (GuardianAngelSecondary, RoundRectangle 18,18,18,6) and Cub's replies on the left (GuardianAngelSurface, RoundRectangle 18,18,6,18), both in PrimaryDarkText, with 16 of space between messages; screen readers hear "You said: …" and "Cub said: …". While a reply is on its way, "Cub is thinking…" shows on the left and Send waits.
+Cub's card reads "Cub – is talking about: [picker]" over its tagline, "Here for everyday tips and a kind word." The picker offers "General advice" (the default) or one baby by name, and its screen-reader hint is "Which baby Cub can know about" (a Hint, never a Description, on a picker). It sits in the same field box as the pickers on AddBabyPage (GuardianAngelSurfaceAlt fill, GuardianAngelBorder stroke, RoundRectangle 12, at least 48 high) with its text in GuardianAngelText. When that first line doesn't fit (a phone), the box moves onto its own line under it, and a name longer than the line is cut short inside the box instead of running past the card. With large text, when the picker box alone is wider than the space beside Cub and the gear, the whole line moves under them across the card. The page scrolls when the card, the message box and the disclaimer together are taller than the screen. Without a key there is nothing to pick, so the first line is just "Cub". The parent's messages are on the right (GuardianAngelSecondary, RoundRectangle 18,18,18,6) and Cub's replies on the left (GuardianAngelSurface, RoundRectangle 18,18,6,18), both in PrimaryDarkText, with 16 of space between messages; screen readers hear "You said: …" and "Cub said: …". While a reply is on its way, "Cub is thinking…" shows on the left, with a small activity indicator beside it that is not read out, and Send waits.
 
 When Cub can't answer, one neutral line takes the thinking line's place: "Cub couldn't answer just now. Check your connection and key, then try again." It is not an alert and not in Cub's voice (ADR-013), and the rest of the app keeps working. When every reply Cub wrote failed the checks (ADR-020), the same kind of line says "Cub couldn't find a good answer to that. Try asking another way."
 
@@ -434,6 +434,15 @@ Avoid:
 
 Everything that can be tapped answers the touch. A button or icon button, the Calendar's arrows and Today included, fades while it is held and, on Windows, more lightly while the pointer is over it. A baby card and a vaccine row do the same (`PressFeedback`), and return to normal when the finger lifts or drags off, or when a scroll takes the touch over. Only opacity changes, so both palettes keep their colors. The buttons inside a card work as before.
 
+Motion is short (about 80-420 ms; Cub's own animations run longer) and calm. It confirms the parent's own action or Cub's greeting, and nothing replays it when a list item is recycled or a page refreshes: a page that opens shows the end state at once.
+
+- On Windows a form fades and rises into place, and fades and sinks as it closes (`ModalGuard`). Android keeps its own slide.
+- The drawn switches slide their thumb (`SwitchThumb`).
+- A vaccine's description opens and closes with the chevron turning; a second tap mid-motion reverses it.
+- Chat's thinking line has a small spinner beside it, the one thing that loops, while a reply is awaited.
+
+With the system's animations off (Windows "Animation effects", Android's animator duration scale), all of this, the toasts and Cub jump to the end state, and the spinner is not shown.
+
 ---
 
 ### Medical reference content
@@ -505,6 +514,7 @@ What the app does today:
 - Page titles are headings (Level1) and section titles Level2; a label that only borrows the look sets HeadingLevel to None.
 - Cub, the tile emoji and the palette symbols are decorative and out of the accessibility tree.
 - Every toast is announced to the screen reader through ToastService.
+- The system's animation setting is followed on Windows and Android: with animations off, the app's motion and Cub jump to their end state and the thinking spinner is not shown.
 - Text contrast is 4.5:1 in both palettes: typed text uses `GuardianAngelText`; placeholders, secondary text and the unselected tab labels use `GuardianAngelMuted`. A disabled control may stay grey.
 
 ---

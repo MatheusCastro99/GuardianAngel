@@ -54,6 +54,8 @@ public partial class ChecklistPage : ContentPage
 
         KeyboardFocusRing.Attach(PendingFirstSwitch, PendingFirstFocusRing);
         KeyboardFocusRing.Attach(DateOrderSwitch, DateOrderFocusRing);
+        SwitchThumb.Attach(PendingFirstSwitch, PendingFirstThumb);
+        SwitchThumb.Attach(DateOrderSwitch, DateOrderThumb);
 
         BindingContext = this;
         RefreshTaskList();

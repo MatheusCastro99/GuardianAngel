@@ -284,7 +284,8 @@ GuardianAngel/
 │   │   ├── CubView.cs
 │   │   ├── KeyboardFocusRing.cs
 │   │   ├── PressFeedback.cs
-│   │   └── UndoMark.cs
+│   │   ├── UndoMark.cs
+│   │   └── SwitchThumb.cs
 │   │
 │   ├── Services/
 │   │   ├── ToastService.cs
