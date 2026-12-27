@@ -11,6 +11,8 @@ namespace GuardianAngel.UI.Services
         private const uint ShowLength = 160;
         private const uint HideLength = 120;
 
+        public static bool IsClosing => _isClosing;
+
         //Builds and pushes the form, unless one is already opening or open. The factory runs only when the form really opens.
         //The flag covers the push while it's in flight; the stack check covers a late second request after it landed
         public static async Task PushOnceAsync(INavigation navigation, Func<Page> createPage)
@@ -69,7 +71,7 @@ namespace GuardianAngel.UI.Services
                         content.TranslateToAsync(0, Rise, HideLength, Easing.CubicIn));
                 }
 
-                await form.Navigation.PopModalAsync();
+                await form.Navigation.PopModalAsync(animated: SystemAnimations.AreOn(form)); //Android's slide doesn't follow the setting by itself
             }
             finally
             {
@@ -78,7 +80,7 @@ namespace GuardianAngel.UI.Services
         }
 
         //Windows shows and removes a modal with no motion (MAUI ignores "animated" there), so the form's content fades and
-        //rises by itself. Android keeps its own slide
+        //rises by itself. Android keeps its own slide, and closes without it when the system's animations are off
         private static View? MovingContent(Page form) => OperatingSystem.IsWindows() ? (form as ContentPage)?.Content : null;
 
         //The form must end up visible whatever happens to the animation, which a close started meanwhile would cancel

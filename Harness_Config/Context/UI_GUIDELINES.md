@@ -239,9 +239,9 @@ Checklist items should be easy to scan, easy to complete, and visually calm.
 
 With "Upcoming first" on, the list reads in three groups: open appointments dated today or later (by date, then start time, then priority), then tasks by priority, then past or completed appointments, most recent first. "Past" is by day, so today's appointments stay upcoming until the day is over.
 
-A refresh changes only the cards that changed, matched by Id, so after an add, an edit or a delete the list stays where the user scrolled to. A card has no selected state. A new card is drawn narrow or wide from the list's width, so it is in its final layout on first showing at the default text size; with large text a card can still move what sits beside its title once it has been measured.
+A refresh changes only the cards that changed, matched by Id, so after an add, an edit or a delete the list stays where the user scrolled to. A card has no selected state. A new card is drawn narrow or wide from the list's width (the window's before the list has one), so it is in its final layout on first showing at the default text size; with large text a card can still move what sits beside its title once it has been measured.
 
-Unchecking a task or appointment is animated over its done box (`UndoMark`, about 420 ms): the check mark turns into an "x", holds, then the box pops away and leaves the empty box. It is drawn in the checkbox's own palette color, never red, and only for the parent's own tap: scrolling, a refresh or reopening the page never plays it. Checking keeps each platform's own animation.
+Unchecking a task or appointment is animated over its done box (`UndoMark`, about 420 ms): the check mark turns into an "x", holds, then the box pops away and leaves the empty box. On Android the box keeps its check mark until the change is saved, then the motion starts. It is drawn in the checkbox's own palette color, never red, and only for the parent's own tap: scrolling, a refresh or reopening the page never plays it. Checking keeps each platform's own animation.
 
 Edit and delete are 48x48 icon buttons with screen-reader labels. Deleting a task or appointment asks first. On a narrow card (a phone: less than 280 dp left for the title with all three beside it) the done box stays beside the title and edit and delete move onto the priority chip row, right-aligned with an 8 dp gap; on a wide card (a Windows window) all three sit beside the title. With large text, whatever sits beside the title drops under it when a word would not fit.
 
@@ -281,7 +281,7 @@ Should answer:
 - What happened last (feed, sleep), and how are they growing?
 - Which vaccines are on the schedule, and how far along is each one?
 
-The profile is read-only. Editing routes to AddBabyPage (ADR-004), vaccine records route to AddVaccineRecordPage (row tap or the pencil icon), and the profile is a pushed page with a back arrow (ADR-016). A pushed page (the profile and Chat) hides the Shell tab bar so nothing sits above the keyboard or the content; Windows keeps its top tab row, which also holds the palette switch (#197).
+The profile is read-only. Editing routes to AddBabyPage (ADR-004), vaccine records route to AddVaccineRecordPage (row tap or the pencil icon), and the profile is a pushed page with a back arrow (ADR-016). While a form over the profile is closing, Back does nothing, so a second Back can't close the profile under it. A pushed page (the profile and Chat) hides the Shell tab bar so nothing sits above the keyboard or the content; Windows keeps its top tab row, which also holds the palette switch (#197).
 
 The header reads the age under the name, with the sex before it when known ("Girl · 3 months old"). For an expected baby the Growth and Feeding & sleep cards are hidden; Vaccines stays for every baby. A weight or height that was never entered reads "Not recorded".
 
@@ -332,7 +332,7 @@ Each modal opens with a compact header: the title (`PageTitle`) and one encourag
 
 Add task pins Cancel and Save under the scrolling form, so they are in view when it opens and above the keyboard (the page resizes for the keyboard on Android). A date field fills its whole border, so a tap on the field (outside its thin padding) opens the date dialog. Name and task text start with a capital letter on the keyboard.
 
-When a save goes through, the Save or Update button narrows into a round PrimaryDark ring, a check mark is drawn inside, and the form closes; the toast follows. The button takes no second tap meanwhile, and Cancel or Back still close the form once. With system animations off the form closes at once.
+When a save goes through, the Save or Update button narrows into a round PrimaryDark ring, a check mark is drawn inside, and the form closes; the toast follows. The button takes no second tap meanwhile (nor does the vaccine form's "Remove record"), and Cancel or Back still close the form once. With system animations off the mark is not drawn and the form closes at once.
 
 A date field always holds a date: on Windows, clicking the selected day again keeps it (`WinUIDatePicker`). A form saved with a date missing, or an appointment with a time missing, shows an alert and keeps what was entered.
 
@@ -444,7 +444,7 @@ Motion is short (about 80-420 ms; Cub's own animations run longer) and calm. It 
 - A vaccine's description opens and closes with the chevron turning; a second tap mid-motion reverses it.
 - Chat's thinking line has a small spinner beside it, the one thing that loops, while a reply is awaited.
 
-With the system's animations off (Windows "Animation effects", Android's animator duration scale), all of this, the toasts and Cub jump to the end state, and the spinner is not shown.
+With the system's animations off (Windows "Animation effects", Android's animator duration scale), all of this, the toasts and Cub jump to the end state, and the spinner is not shown. The Save mark and the undo are not drawn then, and on Android a form closes without its slide.
 
 ---
 

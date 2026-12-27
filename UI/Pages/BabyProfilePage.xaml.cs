@@ -61,6 +61,9 @@ public partial class BabyProfilePage : ContentPage
         _hasAppeared = true;
     }
 
+    //A closing form is already off Android's modal stack while it still slides away, so a second Back would pop this page under it
+    protected override bool OnBackButtonPressed() => ModalGuard.IsClosing || base.OnBackButtonPressed();
+
     //Found by Id every time (ADR-007): saving an edit replaces the cached instance, so a held reference would go stale
     private void ShowCurrentProfile()
     {
@@ -269,13 +272,16 @@ public partial class BabyProfilePage : ContentPage
         description.HeightRequest = fromHeight;
         description.Opacity = fromOpacity;
 
+        double progress = 0;
         var motion = new Animation();
+        motion.Add(0, 1, new Animation(value => progress = value));
         motion.Add(0, 1, new Animation(value => description.HeightRequest = value, fromHeight, open ? fullHeight : 0));
         motion.Add(0, 1, new Animation(value => description.Opacity = value, fromOpacity, open ? 1 : 0));
         motion.Add(0, 1, new Animation(value => chevron.Rotation = value, chevron.Rotation, open ? 180 : 0));
-        motion.Commit(description, DetailsAnimationName, length: DetailsLength, easing: Easing.CubicOut, finished: (_, cancelled) =>
+        //With system animations off MAUI reports a finished motion as cancelled, so the progress reached decides
+        motion.Commit(description, DetailsAnimationName, length: DetailsLength, easing: Easing.CubicOut, finished: (_, _) =>
         {
-            if (!cancelled)
+            if (progress >= 1)
             {
                 RestVaccineDetails(description, chevron, open);
             }

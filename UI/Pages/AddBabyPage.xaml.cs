@@ -120,6 +120,14 @@ public partial class AddBabyPage : ContentPage
 
     private async void OnSaveClicked(object? sender, EventArgs e)
     {
+#if WINDOWS
+        //Without this the disabled button hands focus to the name field, and the form scrolls to it
+        if (SaveButton.Handler?.PlatformView is Microsoft.UI.Xaml.FrameworkElement nativeSaveButton)
+        {
+            nativeSaveButton.AllowFocusWhenDisabled = true;
+        }
+#endif
+
         SaveButton.IsEnabled = false; //Blocks a second tap from saving twice while the save is in flight
 
         try

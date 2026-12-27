@@ -1,9 +1,11 @@
+using GuardianAngel.UI.Services;
+
 namespace GuardianAngel.UI.Controls
 {
     /// <summary>
     /// A save that went through: the Save or Update button narrows into a round ring in PrimaryDark and a check mark is drawn
     /// inside, then the form closes. Drawn over the button, which is made see-through while it plays. It takes no input and isn't
-    /// in the accessibility tree: the button stays the only control.
+    /// in the accessibility tree: the button stays the only control. Not drawn at all with system animations off.
     /// </summary>
     public sealed class SavedMark : GraphicsView, IDrawable
     {
@@ -34,12 +36,13 @@ namespace GuardianAngel.UI.Controls
 
         /// <summary>
         /// Plays the mark over <paramref name="button"/>, in the same grid cell, and leaves it there, so the button doesn't come
-        /// back on a form that is about to close. The task always completes: at the end (at once with system animations off), when
-        /// the animation is stopped, when the form is closed meanwhile, and when there is nothing on screen to draw over.
+        /// back on a form that is about to close. The task always completes: at the end, when the animation is stopped, when the
+        /// form is closed meanwhile, and at once when there is nothing to draw (system animations off, or no button on screen).
         /// </summary>
         public static Task PlayOverAsync(Button button)
         {
             if (button.Parent is not Grid cell || button.Handler is null || !button.IsLoaded || button.Width <= 0
+                || !SystemAnimations.AreOn(button)
                 || Application.Current?.Resources.TryGetValue("PrimaryDark", out object? resource) != true || resource is not Color color)
             {
                 return Task.CompletedTask;
@@ -70,7 +73,6 @@ namespace GuardianAngel.UI.Controls
             var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             mark.Unloaded += (_, _) => done.TrySetResult();
 
-            //With system animations off this finishes at once, and reports itself cancelled
             new Animation(progress =>
             {
                 mark._progress = (float)progress;

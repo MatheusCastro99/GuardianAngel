@@ -36,7 +36,8 @@
         <Setter Property="MinimumHeightRequest" Value="48"/>
         <Setter Property="MinimumWidthRequest" Value="48"/>
         <!--A button fades while pressed and, on Windows, under the pointer; opacity only, so no palette color is involved. A named style
-            doesn't take these from here, so each one has its own group. Disabled is listed so that a button disabled mid-press leaves it-->
+            doesn't take these from here, so each one has its own group. Disabled is listed so that a button disabled mid-press leaves it.
+            A PrimaryDark button (here and PrimaryAction) fades less on hover: at 0.94 its white text still reaches 4.5:1 on a white surface-->
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
                 <VisualStateGroup x:Name="CommonStates">
@@ -49,7 +50,7 @@
                     </VisualState>
                     <VisualState x:Name="PointerOver">
                         <VisualState.Setters>
-                            <Setter Property="Opacity" Value="0.85"/>
+                            <Setter Property="Opacity" Value="0.94"/>
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -79,7 +80,7 @@
                     </VisualState>
                     <VisualState x:Name="PointerOver">
                         <VisualState.Setters>
-                            <Setter Property="Opacity" Value="0.85"/>
+                            <Setter Property="Opacity" Value="0.94"/>
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>

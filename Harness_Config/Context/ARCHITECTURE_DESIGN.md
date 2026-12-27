@@ -147,6 +147,7 @@ UI/Services/
 - AlertService.cs
 - PaletteService.cs
 - ModalGuard.cs
+- SystemAnimations.cs
 - WordFit.cs
 - CrowdedGrid.cs
 

@@ -1,9 +1,11 @@
+using GuardianAngel.UI.Services;
+
 namespace GuardianAngel.UI.Controls
 {
     /// <summary>
     /// Unchecking a task or appointment: a box in the checkbox's colour whose check mark turns into an "x", then the box pops
     /// away, leaving the empty native box under it. Drawn over the checkbox only while it plays. It takes no input and isn't in
-    /// the accessibility tree: the checkbox stays the only control.
+    /// the accessibility tree: the checkbox stays the only control. Not drawn at all with system animations off.
     /// </summary>
     public sealed class UndoMark : GraphicsView, IDrawable
     {
@@ -48,15 +50,24 @@ namespace GuardianAngel.UI.Controls
             AutomationProperties.SetIsInAccessibleTree(this, false);
         }
 
+        //Android's save holds the UI thread long enough to eat the first frames, so there the mark only moves once it has returned
+        public static bool WaitsForSave => OperatingSystem.IsAndroid();
+
         /// <summary>
-        /// Plays the undo over <paramref name="checkBox"/>, in the same grid cell, and removes itself at the end.
+        /// Covers <paramref name="checkBox"/>, in the same grid cell, with the mark still showing its check: <see cref="Play"/>
+        /// sets it moving. Null when there is nothing to draw.
         /// </summary>
-        public static void PlayOver(CheckBox checkBox)
+        public static UndoMark? Cover(CheckBox checkBox)
         {
-            if (checkBox.Parent is not Grid cell || checkBox.Width <= 0)
+            if (checkBox.Parent is not Grid cell || checkBox.Width <= 0 || !SystemAnimations.AreOn(checkBox))
             {
-                return;
+                return null;
             }
+
+#if ANDROID
+            //The native box has already changed underneath: its own uncheck animation is skipped, so only the mark moves
+            (checkBox.Handler?.PlatformView as Android.Views.View)?.JumpDrawablesToCurrentState();
+#endif
 
             var mark = new UndoMark(checkBox.Color, GlyphCenterIn(checkBox))
             {
@@ -71,17 +82,29 @@ namespace GuardianAngel.UI.Controls
             Grid.SetColumn(mark, Grid.GetColumn(checkBox));
             Grid.SetColumnSpan(mark, Grid.GetColumnSpan(checkBox));
             cell.Children.Add(mark);
+            return mark;
+        }
 
-            //With system animations off this finishes at once
+        /// <summary>
+        /// Plays the undo and removes the mark at the end. Does nothing once <see cref="Clear"/> has removed it.
+        /// </summary>
+        public void Play()
+        {
+            if (Parent is not Grid cell)
+            {
+                return;
+            }
+
             new Animation(progress =>
             {
-                mark._progress = (float)progress;
-                mark.Invalidate();
-            }).Commit(mark, AnimationName, length: Length, easing: Easing.Linear, finished: (_, cancelled) =>
+                _progress = (float)progress;
+                Invalidate();
+            }).Commit(this, AnimationName, length: Length, easing: Easing.Linear, finished: (_, _) =>
             {
-                if (!cancelled)
+                //With system animations off MAUI reports a finished motion as cancelled, so the progress reached decides
+                if (_progress >= 1)
                 {
-                    cell.Children.Remove(mark);
+                    cell.Children.Remove(this);
                 }
             });
         }
@@ -130,8 +153,8 @@ namespace GuardianAngel.UI.Controls
         private static PointF Between(PointF from, PointF to, float amount) =>
             new((from.X + (to.X - from.X) * amount - 0.5f) * GlyphSide, (from.Y + (to.Y - from.Y) * amount - 0.5f) * GlyphSide);
 
-        //Where the native box is drawn inside the checkbox: Android draws it at the start of the view, not in its middle,
-        //so it is read from the control. The middle of the view is the fallback
+        //Where the native box is drawn inside the checkbox, read from the control. Android shifts its drawable to the middle of
+        //the view across only when it draws, so the drawable's bounds give the height alone. The middle of the view is the fallback
         private static PointF GlyphCenterIn(CheckBox checkBox)
         {
 #if WINDOWS
@@ -148,7 +171,7 @@ namespace GuardianAngel.UI.Controls
                 && AndroidX.Core.Widget.CompoundButtonCompat.GetButtonDrawable(native) is { } drawable
                 && native.Resources?.DisplayMetrics is { } metrics)
             {
-                return new PointF(drawable.Bounds.ExactCenterX() / metrics.Density, drawable.Bounds.ExactCenterY() / metrics.Density);
+                return new PointF((float)checkBox.Width / 2, drawable.Bounds.ExactCenterY() / metrics.Density);
             }
 #endif
             return new PointF((float)checkBox.Width / 2, (float)checkBox.Height / 2);

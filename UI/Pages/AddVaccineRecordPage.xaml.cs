@@ -178,6 +178,7 @@ public partial class AddVaccineRecordPage : ContentPage
 
     private async void OnSaveClicked(object? sender, EventArgs e)
     {
+        RemoveButton.IsEnabled = false; //First, so Windows doesn't move focus from Save onto it, where a second Enter would press it
         SaveButton.IsEnabled = false; //Blocks a second tap from saving twice while the save is in flight
 
         try
@@ -190,6 +191,7 @@ public partial class AddVaccineRecordPage : ContentPage
         }
         finally
         {
+            RemoveButton.IsEnabled = true;
             SaveButton.IsEnabled = true;
             SavedMark.ClearIfOpen(SaveButton, this);
         }

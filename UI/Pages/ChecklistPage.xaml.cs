@@ -57,6 +57,11 @@ public partial class ChecklistPage : ContentPage
         SwitchThumb.Attach(PendingFirstSwitch, PendingFirstThumb);
         SwitchThumb.Attach(DateOrderSwitch, DateOrderThumb);
 
+#if WINDOWS
+        //MAUI's default scrolls back to the first card on every change of the list
+        TaskCards.ItemsUpdatingScrollMode = ItemsUpdatingScrollMode.KeepScrollOffset;
+#endif
+
         BindingContext = this;
         RefreshTaskList();
     }
@@ -161,7 +166,8 @@ public partial class ChecklistPage : ContentPage
     //The text can't be measured before the card is on screen, so only the narrow or wide rule applies, from the width the card will get
     private void PlaceNewTaskRow(Grid row)
     {
-        double listWidth = TaskCards.Width > 0 ? TaskCards.Width : Math.Min(Width - PagePadding, TaskCards.MaximumWidthRequest);
+        double pageWidth = Width > 0 ? Width : WindowWidth();
+        double listWidth = TaskCards.Width > 0 ? TaskCards.Width : Math.Min(pageWidth - PagePadding, TaskCards.MaximumWidthRequest);
 
         if (listWidth <= 0)
         {
@@ -170,6 +176,17 @@ public partial class ChecklistPage : ContentPage
 
         bool narrow = IsNarrowRow(listWidth - CardPadding, TapTarget, 2 * TapTarget);
         PlaceTaskRow(row, narrow, stacked: false);
+    }
+
+    //For a card placed before the list and the page have a width. Android's Window.Width may not be set yet, so there
+    //the width is read from the activity
+    private double WindowWidth()
+    {
+#if ANDROID
+        return Microsoft.Maui.ApplicationModel.Platform.CurrentActivity?.Resources?.Configuration?.ScreenWidthDp ?? 0;
+#else
+        return Window?.Width ?? 0;
+#endif
     }
 
     private static bool IsNarrowRow(double rowWidth, double doneWidth, double editDeleteWidth) =>
@@ -257,9 +274,11 @@ public partial class ChecklistPage : ContentPage
             return;
         }
 
-        if (!e.Value)
+        UndoMark? undoMark = e.Value ? null : UndoMark.Cover(checkBox); //Only a real tap gets here, so nothing else replays it
+
+        if (!UndoMark.WaitsForSave)
         {
-            UndoMark.PlayOver(checkBox); //Runs beside the save; only a real tap gets here, so nothing else replays it
+            undoMark?.Play(); //Runs beside the save
         }
 
         try
@@ -275,6 +294,11 @@ public partial class ChecklistPage : ContentPage
             checkBox.ClearValue(CheckBox.IsCheckedProperty);
             await AlertService.ShowWriteFailedAsync(this, "Couldn't update this task", "The checkbox is back to how it was. Please try again in a moment.");
             return;
+        }
+
+        if (UndoMark.WaitsForSave)
+        {
+            undoMark?.Play();
         }
 
         if (e.Value)
