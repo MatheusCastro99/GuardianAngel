@@ -175,6 +175,8 @@ Platforms/Windows/
 - WinUITapTargets.cs
 - WinUIDatePicker.cs
 - WinUIWindowSize.cs
+- SingleInstance.cs
+- Program.cs
 
 UI/Converters/
 
@@ -230,6 +232,14 @@ How to build and start it: `docs/README.md`, Run on throwaway data.
 - `-p:ThrowawayData=true` (Windows Debug only) builds a second exe whose `ApplicationId` is `guardianangel.throwaway`. MAUI names the app's data folder from the publisher name and that ID, both compiled into the assembly, so the database (`FileSystem.AppDataDirectory`), `Preferences` and `SecureStorage` move together, with no change to the storage code. The build also defines `THROWAWAY_DATA`, which adds the sample babies and vaccination records (ADR-009).
 - It has its own `bin\Throwaway` and `obj\Throwaway`. Trap: MAUI's `MauiGeneratePackageAppxManifest` target doesn't list `ApplicationId` among its inputs, so changing only the ID in a shared `obj` can keep the old one, and the "throwaway" exe would open the real data. So the `CheckThrowawayDataId` target fails the build unless the compiled ID is the throwaway one, and `CheckThrowawayDataUse` rejects any other value of the property, Release, and other platforms.
 - A new kind of on-device storage must stay under MAUI's app folder (`AppDataDirectory`, `Preferences`, `SecureStorage`) to be covered. Anything written to a fixed path or another system store would be shared with the real data.
+
+### One copy at a time on Windows (#232)
+
+- Each copy loads its data into memory once (ADR-001), so with two copies open, a later save in one could restore old values over an edit made in the other. Two copies starting on the same pending migration could also collide (ADR-002). So one copy per data folder runs: a second start opens no window, brings the open one forward and exits, before it touches the database.
+- `SingleInstance` claims a named mutex whose name holds the SHA-256 of `FileSystem.AppDataDirectory`. Copies of the exe in different folders that share one database therefore see each other, and the throwaway-data build (#236), which has its own data folder, runs beside the real app. The second start passes its foreground right on (`AllowSetForegroundWindow`), sets a named auto-reset event and exits; the open copy restores its window if it is minimized and calls `SetForegroundWindow`.
+- The Windows App SDK's `AppInstance` isn't used: it identifies an unpackaged app by the exe's full path, so `bin\Debug` and `bin\Release`, which share one database, would not see each other.
+- The claim comes before WinUI starts, so the generated entry point is turned off (`DISABLE_XAML_GENERATED_MAIN`, Windows only) and `Platforms/Windows/Program.cs` has its own `Main`, which repeats the generated one with the claim added.
+- Accepted: starting the app in the moment after its window closes, while the old process is still ending, can open nothing (the next start works). If the open copy runs as administrator, a normal start may exit without bringing it forward.
 
 ### Secrets at build time
 
