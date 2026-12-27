@@ -63,6 +63,7 @@ For each check, confirm it with evidence from the code (`file:line`), not from m
 - A merged migration is never edited or deleted: a fix is a new migration. The snapshot and the designer files are generated; a hand edit to them is a violation.
 - Nothing calls `EnsureCreated`, and `Migrate` never runs inside an explicit transaction.
 - Startup migrates only when something is pending, and clears an abandoned lock first (`EfTrackerDbService.CreateDatabaseAsync`). Flag an unconditional `MigrateAsync` at startup, or a startup migration of an existing database that doesn't drop `__EFMigrationsLock` first: EF Core waits for that lock with no timeout.
+- On Windows, only one copy per data folder runs: `Program.Main` claims `SingleInstance` before `Application.Start`. Flag a change that opens the database, `Preferences` or `SecureStorage` before that claim, that takes the mutex name from anything but the data folder, or that removes `DISABLE_XAML_GENERATED_MAIN`.
 - `MigrationTests` pass (`HasPendingModelChanges` is false, and rows written at `InitialCreate` survive the upgrade to the latest migration).
 - Neither the app project nor the test project references `Microsoft.EntityFrameworkCore.Design`, and the app project doesn't compile `tools/**`.
 - A Core file left out of the test project because it needs a MAUI API is left out of `tools/GuardianAngel.DesignTime` too (the same list, ADR-018). Flag a diff that changes one list and not the other.

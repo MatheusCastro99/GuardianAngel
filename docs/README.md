@@ -303,7 +303,9 @@ GuardianAngel/
 │       ├── ShellTabBarFooter.cs
 │       ├── WinUITapTargets.cs
 │       ├── WinUIDatePicker.cs
-│       └── WinUIWindowSize.cs
+│       ├── WinUIWindowSize.cs
+│       ├── SingleInstance.cs
+│       └── Program.cs
 ├── Resources/
 │   ├── Raw/
 │   │   └── cub.json
@@ -386,6 +388,8 @@ Then start it:
 ```powershell
 bin\Throwaway\net10.0-windows10.0.19041.0\win-x64\GuardianAngel.exe
 ```
+
+Starting it again brings its open window forward instead of opening a second one. It can run beside the real app.
 
 To start fresh, close the app, then delete `%LOCALAPPDATA%\Matheus Castro\guardianangel.throwaway` (only that folder: `dev.matheuscastro.guardianangel` next to it is your real data). The sample dates are set on the first start, so delete it for fresh "due today" samples.
 
