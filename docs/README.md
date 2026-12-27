@@ -304,6 +304,7 @@ GuardianAngel/
 │       ├── WinUITapTargets.cs
 │       ├── WinUIDatePicker.cs
 │       ├── WinUIWindowSize.cs
+│       ├── WinUITicker.cs
 │       ├── SingleInstance.cs
 │       └── Program.cs
 ├── Resources/

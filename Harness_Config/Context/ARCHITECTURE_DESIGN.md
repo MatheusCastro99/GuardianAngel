@@ -175,6 +175,7 @@ Platforms/Windows/
 - WinUITapTargets.cs
 - WinUIDatePicker.cs
 - WinUIWindowSize.cs
+- WinUITicker.cs
 - SingleInstance.cs
 - Program.cs
 
