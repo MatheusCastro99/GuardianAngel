@@ -17,8 +17,8 @@
 
 	<ItemGroup>
 		<!-- Keep in step with the app project: the linked Core/ code is compiled against these versions here -->
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
