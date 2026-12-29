@@ -165,7 +165,7 @@
 		<PackageReference Include="Microsoft.Maui.Controls.Compatibility" Version="10.0.130" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
 		<PackageReference Include="SkiaSharp.Extended.UI.Maui" Version="3.0.0" />
-		<PackageReference Include="Syncfusion.Maui.Scheduler" Version="35.2.15" />
+		<PackageReference Include="Syncfusion.Maui.Scheduler" Version="36.1.30" />
 	</ItemGroup>
 
 	<ItemGroup>
